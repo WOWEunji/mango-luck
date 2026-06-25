@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🥭 망고네 행운 추첨기</title>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<style>
+  :root{ --ink:#3a2410; --sub:#9a7b54; --glass:rgba(255,255,255,.55); --gold:#ff9a2e; }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; margin:0; }
+  html,body{ height:100%; }
+  body{ font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
+        color:var(--ink); overflow-x:hidden; position:relative;
+        background:linear-gradient(135deg,#fff1c9,#ffd07a 40%,#ff9f45 75%,#ff7a59);
+        background-size:300% 300%; animation:bg 16s ease infinite;
+        -webkit-user-select:none; user-select:none; -webkit-text-size-adjust:100%; }
+  button{ touch-action:manipulation; font-family:inherit; }
+  @keyframes bg{ 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+  /* 떠다니는 망고 */
+  .mango{ position:fixed; font-size:34px; opacity:.18; animation:float linear infinite; pointer-events:none; z-index:0; }
+  @keyframes float{ from{ transform:translateY(110vh) rotate(0) } to{ transform:translateY(-15vh) rotate(360deg) } }
+  .wrap{ max-width:540px; margin:0 auto; padding:20px 16px 40px; position:relative; z-index:1; }
+  header{ text-align:center; margin:8px 0 16px; }
+  h1{ font-size:30px; font-weight:900; letter-spacing:-1px;
+      text-shadow:0 3px 0 #fff6, 0 8px 20px rgba(180,90,0,.3); }
+  h1 .em{ display:inline-block; animation:wobble 2.4s ease-in-out infinite; }
+  @keyframes wobble{ 0%,100%{transform:rotate(-8deg)} 50%{transform:rotate(8deg)} }
+  .meta{ color:#7a5320; font-size:13px; margin-top:4px; font-weight:600; }
+
+  .panel{ background:var(--glass); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+          border:1px solid #ffffff80; border-radius:22px; padding:14px; margin-bottom:14px;
+          box-shadow:0 10px 30px rgba(190,100,20,.18); }
+  .modes{ display:flex; gap:8px; margin-bottom:10px; }
+  .modes button{ flex:1; padding:13px; border:0; border-radius:14px; font-size:15px; font-weight:800;
+        cursor:pointer; transition:.18s; background:#ffffff66; color:#9a7b54; }
+  .modes button.on{ background:linear-gradient(135deg,#ffb13c,#ff7a3c); color:#fff;
+        box-shadow:0 6px 16px rgba(255,130,40,.45); transform:translateY(-1px); }
+  .draw{ width:100%; padding:18px; font-size:19px; font-weight:900; border:0; border-radius:18px; cursor:pointer;
+        color:#5a2c00; position:relative; overflow:hidden;
+        background:linear-gradient(135deg,#ffe16b,#ffb13c,#ff8a3c);
+        box-shadow:0 10px 26px rgba(255,140,40,.5); }
+  .draw:active{ transform:scale(.97); }
+  .draw::after{ content:""; position:absolute; top:0; left:-60%; width:40%; height:100%;
+        background:linear-gradient(90deg,transparent,#ffffffaa,transparent); transform:skewX(-20deg);
+        animation:shine 3s infinite; }
+  @keyframes shine{ 0%{left:-60%} 60%,100%{left:140%} }
+  .hint{ text-align:center; color:#7a5320; font-size:12px; margin-top:9px; font-weight:600; }
+
+  /* 추첨 드럼 */
+  .drum{ height:0; overflow:hidden; transition:height .25s; display:flex; align-items:center; justify-content:center; gap:6px; }
+  .drum.show{ height:90px; }
+  .drum .tball{ width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+        font-weight:900; color:#222; box-shadow:inset 0 -3px 6px rgba(0,0,0,.25); animation:tumble .6s ease-in-out infinite; }
+  @keyframes tumble{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-22px) } }
+
+  .row{ background:#ffffffcc; border-radius:16px; padding:9px 10px; margin-bottom:9px;
+        display:flex; align-items:center; gap:8px; box-shadow:0 4px 14px rgba(190,100,20,.12);
+        opacity:0; transform:translateY(10px); }
+  .row.in{ animation:rowin .4s forwards; }
+  @keyframes rowin{ to{ opacity:1; transform:none } }
+  .tag{ font-size:10px; color:#b07d3a; width:52px; flex:none; text-align:center; line-height:1.15; font-weight:700; }
+  .balls{ display:flex; gap:6px; flex:1; justify-content:center; flex-wrap:wrap; }
+  .ball{ width:35px; height:35px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+        font-weight:800; font-size:14px; color:#222; box-shadow:inset 0 -3px 5px rgba(0,0,0,.28), 0 2px 4px rgba(0,0,0,.15);
+        transform:scale(0) translateY(-30px); }
+  .ball.drop{ animation:drop .5s cubic-bezier(.3,1.5,.5,1) forwards; }
+  @keyframes drop{ to{ transform:scale(1) translateY(0) } }
+  .c1{background:radial-gradient(circle at 35% 30%,#ffe680,#fbc400)}
+  .c2{background:radial-gradient(circle at 35% 30%,#a6e1ff,#69c8f2)}
+  .c3{background:radial-gradient(circle at 35% 30%,#ffb0b0,#ff7272)}
+  .c4{background:radial-gradient(circle at 35% 30%,#d7dcec,#b6bcd0)}
+  .c5{background:radial-gradient(circle at 35% 30%,#d6f08a,#b0d840)}
+  .sum{ font-size:11px; color:#b07d3a; width:30px; flex:none; text-align:right; font-weight:700; }
+
+  .foot{ text-align:center; color:#7a5320; font-size:11px; margin:16px 0; line-height:1.7; font-weight:600; }
+  .logwrap h3{ font-size:14px; color:#7a5320; margin:0 0 8px; display:flex; justify-content:space-between; align-items:center; }
+  .logwrap h3 span{ cursor:pointer; color:#c0712a; font-size:12px; }
+  .log{ background:#5a2c0010; border-radius:14px; padding:11px; font-size:11px; color:#6a4a22;
+        max-height:200px; overflow:auto; white-space:pre-wrap; line-height:1.6;
+        user-select:text; -webkit-user-select:text; }
+  .log::-webkit-scrollbar{ width:7px; }
+  .log::-webkit-scrollbar-thumb{ background:#ff9f4566; border-radius:8px; }
+  .panel{ position:relative; }
+  .panel::before{ content:""; position:absolute; inset:0 0 auto; height:40%;
+        background:linear-gradient(#ffffff55,transparent); border-radius:22px 22px 0 0; pointer-events:none; }
+  /* 작은 화면 대응 */
+  @media (max-width:380px){
+    h1{ font-size:25px; } .ball{ width:31px; height:31px; font-size:13px; } .tag{ width:46px; }
+    .balls{ gap:5px; } .wrap{ padding:16px 12px 36px; }
+  }
+  /* 큰 화면: 가운데 살짝 띄우기 */
+  @media (min-width:560px){ .wrap{ padding-top:30px; } }
+  /* 애니메이션 민감 사용자 배려 */
+  @media (prefers-reduced-motion:reduce){
+    *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition:none !important; }
+    .mango{ display:none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="em">🥭</span> 망고네 행운 추첨기</h1>
+    <div class="meta" id="meta">데이터 불러오는 중…</div>
+  </header>
+
+  <div class="panel">
+    <div class="modes">
+      <button id="mA" class="on" onclick="setMode('A')">🍀 A · 행운고정</button>
+      <button id="mB" onclick="setMode('B')">🎲 B · 새로뽑기</button>
+    </div>
+    <button class="draw" onclick="draw()">번호 뽑기 ✨</button>
+    <div class="hint" id="hint">A: 행운 고정 — 같은 주엔 항상 같은 번호 · B: 매번 새 시드</div>
+    <div class="drum" id="drum"></div>
+  </div>
+
+  <div id="tickets"></div>
+
+  <div class="foot">🥭 망고네에서 오늘도 행운을 빌어요 ✨</div>
+
+  <div class="panel logwrap">
+    <h3>📝 우리가 뽑은 기록 <span onclick="clearLog()">전체삭제</span></h3>
+    <div class="log" id="log">아직 기록이 없어요.</div>
+  </div>
+</div>
+
+<script>
+const FALLBACK = [{"no":1208,"n":[6,27,30,36,38,42],"b":25,"d":"2026-01-24"},{"no":1209,"n":[2,17,20,35,37,39],"b":24,"d":"2026-01-31"},{"no":1210,"n":[1,7,9,17,27,38],"b":31,"d":"2026-02-07"},{"no":1211,"n":[23,26,27,35,38,40],"b":10,"d":"2026-02-14"},{"no":1212,"n":[5,8,25,31,41,44],"b":45,"d":"2026-02-21"},{"no":1213,"n":[5,11,25,27,36,38],"b":2,"d":"2026-02-28"},{"no":1214,"n":[10,15,19,27,30,33],"b":14,"d":"2026-03-07"},{"no":1215,"n":[13,15,19,21,44,45],"b":39,"d":"2026-03-14"},{"no":1216,"n":[3,10,14,15,23,24],"b":25,"d":"2026-03-21"},{"no":1217,"n":[8,10,15,20,29,31],"b":41,"d":"2026-03-28"},{"no":1218,"n":[3,28,31,32,42,45],"b":25,"d":"2026-04-04"},{"no":1219,"n":[1,2,15,28,39,45],"b":31,"d":"2026-04-11"},{"no":1220,"n":[2,22,25,28,34,43],"b":16,"d":"2026-04-18"},{"no":1221,"n":[6,13,18,28,30,36],"b":9,"d":"2026-04-25"},{"no":1222,"n":[4,11,17,22,32,41],"b":34,"d":"2026-05-02"},{"no":1223,"n":[16,18,20,32,33,39],"b":26,"d":"2026-05-09"},{"no":1224,"n":[9,18,21,27,44,45],"b":28,"d":"2026-05-16"},{"no":1225,"n":[8,9,19,25,41,42],"b":33,"d":"2026-05-23"},{"no":1226,"n":[4,6,13,17,26,28],"b":41,"d":"2026-05-30"},{"no":1227,"n":[1,14,16,34,41,44],"b":13,"d":"2026-06-06"},{"no":1228,"n":[24,29,30,31,35,44],"b":1,"d":"2026-06-13"},{"no":1229,"n":[12,13,29,34,37,42],"b":16,"d":"2026-06-20"}];
+const LUCKY_SEED=8316, W=20, N=45;
+
+function rng(seed){ let a=seed>>>0; return function(){ a|=0; a=a+0x6D2B79F5|0;
+  let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function shuffle(arr,rand){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(rand()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+function makePools(recent){
+  const freq={}, last={}; for(let n=1;n<=N;n++){freq[n]=0; last[n]=-1;}
+  recent.forEach((row,i)=> row.forEach(n=>{ freq[n]++; last[n]=i; }));
+  const nums=[...Array(N).keys()].map(x=>x+1);
+  return { cold:[...nums].sort((a,b)=>freq[a]-freq[b]).slice(0,24),
+           hot:[...nums].sort((a,b)=>freq[b]-freq[a]).slice(0,24),
+           dead:[...nums].sort((a,b)=>(recent.length-1-last[b])-(recent.length-1-last[a])).slice(0,24),
+           crowd:nums.filter(n=>n>12) };
+}
+const RECIPE=[["cold24",[["cold",6]]],["dead24",[["dead",6]]],["cold3+hot3",[["cold",3],["hot",3]]],
+  ["dead3+hot3",[["dead",3],["hot",3]]],["crowd",[["crowd",6]]],["펼침3+dead3",[["spread",3],["dead",3]]],
+  ["펼침3+cold3",[["spread",3],["cold",3]]],["crowd",[["crowd",6]]],["펼침",[["spread",6]]],["펼침",[["spread",6]]]];
+function take(pool,k,rand,used){ const c=pool.filter(n=>!used.includes(n)); shuffle(c,rand); return c.slice(0,k); }
+function takeSpread(k,rand,used,covered){ let c=[...Array(N).keys()].map(x=>x+1).filter(n=>!used.includes(n));
+  shuffle(c,rand); c.sort((a,b)=>(covered[a]||0)-(covered[b]||0)); return c.slice(0,k); }
+function build(seed,recent){
+  const pools=makePools(recent), rand=rng(seed), covered={}, out=[];
+  for(const [label,parts] of RECIPE){ let used=[];
+    for(const [pn,k] of parts){ used=used.concat(pn==="spread"?takeSpread(k,rand,used,covered):take(pools[pn],k,rand,used)); }
+    while(used.length<6) used=used.concat(takeSpread(1,rand,used,covered));
+    const t=used.slice(0,6).sort((a,b)=>a-b); t.forEach(n=>covered[n]=(covered[n]||0)+1);
+    out.push([label,t]); }
+  return out;
+}
+
+let DRAWS=FALLBACK, MODE='A', NEXT=0, busy=false;
+const cls=n=>'c'+Math.min(Math.floor((n-1)/10)+1,5);
+
+async function loadData(){
+  try{ const SRC='https://smok95.github.io/'+'lo'+'tto'+'/results/all.json';
+    const r=await fetch(SRC,{cache:'no-store'});
+    const j=await r.json(); DRAWS=j.slice(-30).map(x=>({no:x.draw_no,n:[...x.numbers].sort((a,b)=>a-b),b:x.bonus_no,d:x.date.slice(0,10)}));
+  }catch(e){}
+  const last=DRAWS[DRAWS.length-1]; NEXT=last.no+1;
+  document.getElementById('meta').textContent=`최신 ${last.no}회 (${last.d}) → 다음 제${NEXT}회 🎯`;
+}
+function setMode(m){ MODE=m; mA.className=m==='A'?'on':''; mB.className=m==='B'?'on':'';
+  hint.textContent=m==='A'?'A: 🍀 행운 시드 고정 — 같은 주엔 항상 같은 번호':'B: 🎲 매번 새로운 시드로 뽑기 (전략은 그대로 적용)'; }
+
+function showDrum(){ const d=document.getElementById('drum'); d.className='drum show';
+  const demo=[7,18,24,33,41,5]; d.innerHTML=demo.map((n,i)=>`<div class="tball ${cls(n)}" style="animation-delay:${i*.08}s">?</div>`).join(''); }
+function hideDrum(){ document.getElementById('drum').className='drum'; }
+
+function draw(){
+  if(busy) return; busy=true;
+  showDrum();
+  const recent=DRAWS.slice(-W).map(x=>x.n);
+  const seed=MODE==='A'?LUCKY_SEED:(Date.now()%4294967296);
+  const tickets=build(seed,recent);
+  setTimeout(()=>{
+    hideDrum();
+    const box=document.getElementById('tickets'); box.innerHTML='';
+    tickets.forEach(([label,t],i)=>{
+      const row=document.createElement('div'); row.className='row in'; row.style.animationDelay=(i*80)+'ms';
+      const sum=t.reduce((a,b)=>a+b,0);
+      row.innerHTML=`<div class="tag">${i+1}<br>${label}</div>
+        <div class="balls">${t.map((n,j)=>`<div class="ball drop ${cls(n)}" style="animation-delay:${i*80+j*70+200}ms">${n}</div>`).join('')}</div>
+        <div class="sum">합<br>${sum}</div>`;
+      box.appendChild(row);
+    });
+    fire();
+    saveLog(seed,tickets);
+    busy=false;
+  },750);
+}
+function fire(){ if(!window.confetti) return;
+  confetti({particleCount:90,spread:75,origin:{y:.35},colors:['#ff9a3d','#ffcd3c','#ff7e5f','#ffe29f','#ffb13c']});
+  setTimeout(()=>confetti({particleCount:50,angle:60,spread:60,origin:{x:0,y:.5},colors:['#ffcd3c','#ff8a3c']}),150);
+  setTimeout(()=>confetti({particleCount:50,angle:120,spread:60,origin:{x:1,y:.5},colors:['#ffcd3c','#ff8a3c']}),150);
+}
+
+function saveLog(seed,tickets){
+  const log=JSON.parse(localStorage.getItem('mangoLog')||'[]');
+  const ts=new Date().toLocaleString('ko-KR');
+  const body=tickets.map(([,t])=>t.map(n=>String(n).padStart(2,'0')).join('-')).join('  ');
+  log.unshift(`[${ts}] 제${NEXT}회 [${MODE}] seed${seed}\n  ${body}`);
+  localStorage.setItem('mangoLog',JSON.stringify(log.slice(0,50))); renderLog();
+}
+function renderLog(){ const log=JSON.parse(localStorage.getItem('mangoLog')||'[]');
+  document.getElementById('log').textContent=log.length?log.join('\n\n'):'아직 기록이 없어요.'; }
+function clearLog(){ if(confirm('기록 전체 삭제할까요?')){ localStorage.removeItem('mangoLog'); renderLog(); } }
+
+// 떠다니는 망고 생성
+for(let i=0;i<7;i++){ const m=document.createElement('div'); m.className='mango'; m.textContent='🥭';
+  m.style.left=(Math.random()*100)+'vw'; m.style.animationDuration=(12+Math.random()*12)+'s';
+  m.style.animationDelay=(-Math.random()*20)+'s'; m.style.fontSize=(24+Math.random()*30)+'px'; document.body.appendChild(m); }
+
+(async function(){ await loadData(); renderLog(); draw(); })();
+</script>
+</body>
+</html>
