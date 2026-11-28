@@ -114,7 +114,7 @@
       <button id="mB" onclick="setMode('B')">🎲 B · 볼츠만재탐색</button>
     </div>
     <button class="draw" onclick="draw()">초월 번호 뽑기 ✨</button>
-    <div class="hint" id="hint">A: 🔮 1단계 윈도우 번호대예측(P1·P2·P3) → 2단계 18대불출차단·엔트로피·건너연번·볼츠만 최적적용</div>
+    <div class="hint" id="hint">A: 🔮 1단계 윈도우 번호대예측(P1·P1b·P2·P3) → 2단계 18대불출차단·엔트로피·건너연번·볼츠만 적용</div>
     <div class="cosmic" id="cosmic">1단계 번호대 예측 & 2단계 별도 알고리즘 분석 중…</div>
     <div class="drum" id="drum"></div>
   </div>
@@ -130,8 +130,8 @@
 </div>
 
 <script>
-const FALLBACK = [{"no":1230,"n":[3,8,9,22,28,42],"b":45,"d":"2026-06-27"},{"no":1231,"n":[4,13,14,18,31,38],"b":15,"d":"2026-07-04"},{"no":1232,"n":[12,15,19,22,24,36],"b":3,"d":"2026-07-11"},{"no":1233,"n":[2,7,20,25,37,40],"b":29,"d":"2026-07-18"},{"no":1234,"n":[1,15,19,31,35,43],"b":27,"d":"2026-07-25"},{"no":1235,"n":[6,7,11,15,39,43],"b":20,"d":"2026-08-01"},{"no":1236,"n":[12,18,21,29,34,38],"b":10,"d":"2026-08-08"},{"no":1237,"n":[10,20,23,34,37,40],"b":36,"d":"2026-08-15"},{"no":1238,"n":[2,13,18,32,38,42],"b":22,"d":"2026-08-22"},{"no":1239,"n":[11,13,22,32,33,36],"b":8,"d":"2026-08-29"},{"no":1240,"n":[11,13,19,20,31,44],"b":27,"d":"2026-09-05"},{"no":1241,"n":[7,13,16,23,24,43],"b":9,"d":"2026-09-12"},{"no":1242,"n":[2,4,10,16,31,41],"b":9,"d":"2026-09-19"},{"no":1243,"n":[9,18,24,38,43,44],"b":35,"d":"2026-09-26"},{"no":1244,"n":[1,13,18,26,34,38],"b":25,"d":"2026-10-03"},{"no":1245,"n":[4,5,25,28,32,42],"b":12,"d":"2026-10-10"},{"no":1246,"n":[16,22,23,24,27,28],"b":6,"d":"2026-10-17"},{"no":1247,"n":[8,14,21,22,42,45],"b":24,"d":"2026-10-24"},{"no":1248,"n":[16,18,27,36,38,42],"b":22,"d":"2026-10-31"},{"no":1249,"n":[2,11,16,25,34,35],"b":14,"d":"2026-11-07"},{"no":1250,"n":[1,5,18,23,27,28],"b":8,"d":"2026-11-14"},{"no":1251,"n":[14,18,19,29,40,45],"b":1,"d":"2026-11-21"}];
-const LUCKY_SEED=1030387604, TAU_SCALE=0.85, N=45, VENUS_START=262; // 비너스(Venus) 추첨기 교체 기준: 제262회 (2007-12-08~)
+const FALLBACK = [{"no":1230,"n":[3,8,9,22,28,42],"b":45,"d":"2026-06-27"},{"no":1231,"n":[4,13,14,18,31,38],"b":15,"d":"2026-07-04"},{"no":1232,"n":[12,15,19,22,24,36],"b":3,"d":"2026-07-11"},{"no":1233,"n":[2,7,20,25,37,40],"b":29,"d":"2026-07-18"},{"no":1234,"n":[1,15,19,31,35,43],"b":27,"d":"2026-07-25"},{"no":1235,"n":[6,7,11,15,39,43],"b":20,"d":"2026-08-01"},{"no":1236,"n":[12,18,21,29,34,38],"b":10,"d":"2026-08-08"},{"no":1237,"n":[10,20,23,34,37,40],"b":36,"d":"2026-08-15"},{"no":1238,"n":[2,13,18,32,38,42],"b":22,"d":"2026-08-22"},{"no":1239,"n":[11,13,22,32,33,36],"b":8,"d":"2026-08-29"},{"no":1240,"n":[11,13,19,20,31,44],"b":27,"d":"2026-09-05"},{"no":1241,"n":[7,13,16,23,24,43],"b":9,"d":"2026-09-12"},{"no":1242,"n":[2,4,10,16,31,41],"b":9,"d":"2026-09-19"},{"no":1243,"n":[9,18,24,38,43,44],"b":35,"d":"2026-09-26"},{"no":1244,"n":[1,13,18,26,34,38],"b":25,"d":"2026-10-03"},{"no":1245,"n":[4,5,25,28,32,42],"b":12,"d":"2026-10-10"},{"no":1246,"n":[16,22,23,24,27,28],"b":6,"d":"2026-10-17"},{"no":1247,"n":[8,14,21,22,42,45],"b":24,"d":"2026-10-24"},{"no":1248,"n":[16,18,27,36,38,42],"b":22,"d":"2026-10-31"},{"no":1249,"n":[2,11,16,25,34,35],"b":14,"d":"2026-11-07"},{"no":1250,"n":[1,5,18,23,27,28],"b":8,"d":"2026-11-14"},{"no":1251,"n":[14,18,19,29,40,45],"b":1,"d":"2026-11-21"},{"no":1252,"n":[9,19,23,28,33,44],"b":43,"d":"2026-11-28"}];
+const LUCKY_SEED=8316, TAU_SCALE=0.85, N=45, VENUS_START=262; // 비너스(Venus) 추첨기 교체 기준: 제262회 (2007-12-08~)
 const FIB_W=[3,5,8,13,21,34,55,89,999];
 const BASE_DEC=[9/45*6,10/45*6,10/45*6,10/45*6,6/45*6];
 const DEC_POOLS=[[1,2,3,4,5,6,7,8,9],[10,11,12,13,14,15,16,17,18,19],[20,21,22,23,24,25,26,27,28,29],[30,31,32,33,34,35,36,37,38,39],[40,41,42,43,44,45]];
@@ -268,6 +268,8 @@ function predictStage1Decades(src){
 
   const hybrid=expMR12.map((x,d)=>0.55*x+0.45*expKNN5[d]);
   const P1=roundToQuota(hybrid);
+  const exOrd=[0,1,2,3].sort((a,b)=>hybrid[b]-hybrid[a]); let P1b=[1,1,1,1,1]; P1b[exOrd[0]]++;
+  if(l1(P1b,P1)===0){ P1b=[1,1,1,1,1]; P1b[exOrd[1]]++; }
   const knnModes=[...modeMap.entries()].sort((a,b)=>b[1]-a[1]).map(([k])=>k.split('-').map(Number));
   let P2=knnModes.find(v=>l1(v,P1)>0)||roundToQuota(expKNN5);
   if(l1(P2,P1)===0){
@@ -290,7 +292,7 @@ function predictStage1Decades(src){
       }
     }
   }
-  return { prevDV:dvs[T-1], P1, P2, P3 };
+  return { prevDV:dvs[T-1], P1, P1b, P2, P3 };
 }
 
 // === 2단계 (Micro): 예측된 번호대 내부에 별도로 적용할 핵심 알고리즘 신호 추출 ===
@@ -405,7 +407,9 @@ function sampleInPredictedBands(quota,baseVec,covered,prevTickets,tau,rand,wantC
     const curTau=tau+tries*0.045;
     let t=[];
     if(quota){
-      for(let d=0;d<5;d++){ const k=quota[d]; if(!k) continue; t=t.concat(boltzmannPickSorted(sortedDecs[d],vec,k,curTau,rand,k>=2?wantConsec:null)); }
+      const cBands=[]; if(wantConsec==='yes'){ for(let d=0;d<5;d++) if(quota[d]>=2) cBands.push(d); }
+      const cBand=cBands.length?cBands[Math.floor(rand()*cBands.length)]:-1;
+      for(let d=0;d<5;d++){ const k=quota[d]; if(!k) continue; const wc=wantConsec==='no'?'no':(d===cBand?'yes':null); t=t.concat(boltzmannPickSorted(sortedDecs[d],vec,k,curTau,rand,wc)); }
       t.sort((a,b)=>a-b);
     } else {
       t=boltzmannPickSorted(sortedAll,vec,6,curTau,rand,wantConsec);
@@ -413,7 +417,7 @@ function sampleInPredictedBands(quota,baseVec,covered,prevTickets,tau,rand,wantC
     if(t.length!==6||new Set(t).size!==6||isBanned(t,pastSet,lastWinSet,prev2WinSet)) continue;
     let ov=0; for(const pt of prevTickets){ let c=0; for(const x of t) if(pt.includes(x)) c++; if(c>ov) ov=c; }
     const st=ticketStats(t), uncov=t.filter(x=>!covered[x]).length;
-    let sc=antiCrowdScore(t,lastWinSet)+t.reduce((a,x)=>a+baseVec[x]*4.2,0)+uncov*(ovW*4.4)-ov*50;
+    let sc=antiCrowdScore(t,lastWinSet)+t.reduce((a,x)=>a+baseVec[x]*4.2,0)+uncov*(Math.min(ovW,3.2)*3.8)-ov*50;
     if(!quota&&st.activeDecades>=3) sc+=22;
     if(wantConsec==='yes'&&st.maxRun>=2) sc+=12; if(wantConsec==='no'&&st.maxRun===1) sc+=12;
     const ok=ov<=maxOv, bOk=bestOv<=maxOv;
@@ -433,16 +437,16 @@ function build(seed,allDraws,pastSet){
   const mix=(g,k5,k3,k8,sk,dr,m1,hg)=>{ const o=Array(N+1).fill(0); for(let n=1;n<=N;n++) o[n]=m.zGap[n]*g+m.zKnn5[n]*k5+m.zKnn3[n]*k3+m.zKnn8[n]*k8+m.zSkip[n]*sk+m.zDrift[n]*dr+m.zMkv1[n]*m1+m.zHedge[n]*hg; return o; };
 
   const specs=[
-    { lbl:'📊 P1·엔트로피',   q:s1.P1, vec:mix(1.8,0.3,0.1,0.1,0.2,0.1,0.2,0.2), tau:0.50*TAU_SCALE, consec:'no',  ovW:2.2 },
-    { lbl:'🔎 P1·유사W5',    q:s1.P1, vec:mix(0.3,1.8,0.3,0.2,0.2,0.1,0.1,0.1), tau:0.50*TAU_SCALE, consec:null,  ovW:2.4 },
-    { lbl:'⏭️ P1·건너연번',   q:s1.P1, vec:mix(0.2,0.2,0.1,0.1,1.8,0.2,0.2,0.2), tau:0.55*TAU_SCALE, consec:'yes', ovW:2.6 },
-    { lbl:'⚡ P1·볼츠만',     q:s1.P1, vec:mix(0.4,0.4,0.2,0.2,0.4,0.2,0.2,0.2), tau:1.80*TAU_SCALE, consec:null,  ovW:3.0 },
-    { lbl:'📐 P2·드리프트',   q:s1.P2, vec:mix(0.2,0.2,0.2,0.1,0.2,1.8,0.2,0.1), tau:0.55*TAU_SCALE, consec:'yes', ovW:2.8 },
-    { lbl:'🔗 P2·마르코프',   q:s1.P2, vec:mix(0.2,0.2,0.1,0.1,0.2,0.2,1.8,0.2), tau:0.55*TAU_SCALE, consec:'no',  ovW:3.0 },
-    { lbl:'⏭️ P2·건너연번',   q:s1.P2, vec:mix(0.3,0.2,0.2,0.2,1.6,0.2,0.2,0.2), tau:0.65*TAU_SCALE, consec:'yes', ovW:3.5 },
-    { lbl:'⚖️ P3·엔트로피',   q:s1.P3, vec:mix(1.1,0.2,0.4,0.4,0.2,0.1,0.1,1.3), tau:0.60*TAU_SCALE, consec:'no',  ovW:5.0 },
-    { lbl:'⚡ P3·볼츠만',     q:s1.P3, vec:mix(0.4,0.4,0.4,0.4,0.4,0.3,0.3,0.3), tau:1.85*TAU_SCALE, consec:'yes', ovW:7.5 },
-    { lbl:'🛡️ 45커버보험',   q:null,  vec:mix(0.9,0.9,0.5,0.5,0.8,0.5,0.5,0.5), tau:0.75*TAU_SCALE, consec:null,  ovW:10.0 }
+    { lbl:'📊 P1·엔트로피',     q:s1.P1,  vec:mix(1.8,0.3,0.1,0.1,0.2,0.1,0.2,0.2), tau:0.50*TAU_SCALE, consec:'no',  ovW:2.2 },
+    { lbl:'🔎 P1·유사W5',      q:s1.P1,  vec:mix(0.3,1.8,0.3,0.2,0.2,0.1,0.1,0.1), tau:0.50*TAU_SCALE, consec:null,  ovW:2.4 },
+    { lbl:'⏭️ P1·건너연번',     q:s1.P1,  vec:mix(0.2,0.2,0.1,0.1,1.8,0.2,0.2,0.2), tau:0.55*TAU_SCALE, consec:'yes', ovW:2.6 },
+    { lbl:'⚡ P1b·균형볼츠만',  q:s1.P1b, vec:mix(0.4,0.4,0.2,0.2,0.4,0.2,0.2,0.2), tau:1.80*TAU_SCALE, consec:null,  ovW:3.0 },
+    { lbl:'📐 P2·드리프트',     q:s1.P2,  vec:mix(0.2,0.2,0.2,0.1,0.2,1.8,0.2,0.1), tau:0.55*TAU_SCALE, consec:'yes', ovW:2.8 },
+    { lbl:'🔗 P2·마르코프',     q:s1.P2,  vec:mix(0.2,0.2,0.1,0.1,0.2,0.2,1.8,0.2), tau:0.55*TAU_SCALE, consec:'no',  ovW:3.0 },
+    { lbl:'⏭️ P2·건너연번',     q:s1.P2,  vec:mix(0.3,0.2,0.2,0.2,1.6,0.2,0.2,0.2), tau:0.65*TAU_SCALE, consec:'yes', ovW:3.5 },
+    { lbl:'⚖️ P3·엔트로피',     q:s1.P3,  vec:mix(1.1,0.2,0.4,0.4,0.2,0.1,0.1,1.3), tau:0.60*TAU_SCALE, consec:'no',  ovW:5.0 },
+    { lbl:'⚡ P3·볼츠만',       q:s1.P3,  vec:mix(0.4,0.4,0.4,0.4,0.4,0.3,0.3,0.3), tau:1.85*TAU_SCALE, consec:'yes', ovW:7.5 },
+    { lbl:'🛡️ 45커버보험',     q:null,   vec:mix(0.9,0.9,0.5,0.5,0.8,0.5,0.5,0.5), tau:0.75*TAU_SCALE, consec:null,  ovW:10.0 }
   ];
   const covered={}, tickets=[], prevNums=[];
   for(const sp of specs){
@@ -473,7 +477,7 @@ async function loadData(){
   document.getElementById('meta').textContent=`최신 ${last.no}회 (${last.d}) → 다음 제${NEXT}회 🎯`;
 }
 function setMode(m){ MODE=m; mA.className=m==='A'?'on':''; mB.className=m==='B'?'on':'';
-  hint.textContent=m==='A'?'A: 🔮 1단계 윈도우 번호대예측(P1·P2·P3) → 2단계 18대불출차단·엔트로피·건너연번·볼츠만 최적적용':'B: 🎲 예측 번호대(P1·P2·P3)·18대불출차단 유지 + 볼츠만 재탐색'; }
+  hint.textContent=m==='A'?'A: 🔮 1단계 윈도우 번호대예측(P1·P1b·P2·P3) → 2단계 18대불출차단·엔트로피·건너연번·볼츠만 적용':'B: 🎲 예측 번호대(P1·P1b·P2·P3)·18대불출차단 유지 + 볼츠만 재탐색'; }
 
 function showDrum(){ const d=document.getElementById('drum'); d.className='drum show';
   const demo=[7,18,24,33,41,5]; d.innerHTML=demo.map((n,i)=>`<div class="tball ${cls(n)}" style="animation-delay:${i*.08}s">?</div>`).join(''); }
@@ -486,7 +490,7 @@ function draw(){
   const {tickets,cosmic,s1,m,last,uniqueCov,maxOv,avgEV}=build(seed,DRAWS,PAST_SET);
   setTimeout(()=>{
     hideDrum();
-    document.getElementById('cosmic').innerHTML=`🌙 제${NEXT}회 <b>${cosmic.drawTimeKST}</b> · 전주(${last.no}회) <b>[${s1.prevDV.join('-')}]</b><br>🎯 1단계 예측 번호대: <b>P1[${s1.P1.join('-')}]</b> · <b>P2[${s1.P2.join('-')}]</b> · <b>P3[${s1.P3.join('-')}]</b>
+    document.getElementById('cosmic').innerHTML=`🌙 제${NEXT}회 <b>${cosmic.drawTimeKST}</b> · 전주(${last.no}회) <b>[${s1.prevDV.join('-')}]</b><br>🎯 1단계 예측 번호대: <b>P1[${s1.P1.join('-')}]</b> · <b>P1b[${s1.P1b.join('-')}]</b> · <b>P2[${s1.P2.join('-')}]</b> · <b>P3[${s1.P3.join('-')}]</b>
       <div class="pills"><span class="pill">비너스(262~) 정제 ${m.cleanCount}/${m.venusCount}회</span><span class="pill">${uniqueCov}/45 커버·중복≤${maxOv}</span><span class="pill">기당첨 ${PAST_SET.size}건+18대불출차단</span><span class="pill">반골EV ${avgEV}점</span></div>`;
     const box=document.getElementById('tickets'); box.innerHTML='';
     tickets.forEach(([label,t,ev],i)=>{
