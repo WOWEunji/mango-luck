@@ -58,7 +58,7 @@
         opacity:0; transform:translateY(10px); }
   .row.in{ animation:rowin .4s forwards; }
   @keyframes rowin{ to{ opacity:1; transform:none } }
-  .tag{ font-size:10px; color:#b07d3a; width:52px; flex:none; text-align:center; line-height:1.15; font-weight:700; }
+  .tag{ font-size:10px; color:#b07d3a; width:66px; flex:none; text-align:center; line-height:1.2; font-weight:800; }
   .balls{ display:flex; gap:6px; flex:1; justify-content:center; flex-wrap:wrap; }
   .ball{ width:35px; height:35px; border-radius:50%; display:flex; align-items:center; justify-content:center;
         font-weight:800; font-size:14px; color:#222; box-shadow:inset 0 -3px 5px rgba(0,0,0,.28), 0 2px 4px rgba(0,0,0,.15);
@@ -70,7 +70,11 @@
   .c3{background:radial-gradient(circle at 35% 30%,#ffb0b0,#ff7272)}
   .c4{background:radial-gradient(circle at 35% 30%,#d7dcec,#b6bcd0)}
   .c5{background:radial-gradient(circle at 35% 30%,#d6f08a,#b0d840)}
-  .sum{ font-size:11px; color:#b07d3a; width:30px; flex:none; text-align:right; font-weight:700; }
+  .sum{ font-size:10px; color:#b07d3a; width:36px; flex:none; text-align:right; font-weight:700; line-height:1.25; }
+  .cosmic{ margin-top:10px; padding:8px 10px; border-radius:12px; background:#fff7e6aa;
+           font-size:11px; color:#7a5320; font-weight:700; text-align:center; line-height:1.5; }
+  .cosmic .pills{ display:flex; gap:5px; justify-content:center; flex-wrap:wrap; margin-top:4px; }
+  .cosmic .pill{ background:#ff9f4528; color:#8a4b08; padding:2px 7px; border-radius:999px; font-size:10px; font-weight:800; }
 
   .foot{ text-align:center; color:#7a5320; font-size:11px; margin:16px 0; line-height:1.7; font-weight:600; }
   .logwrap h3{ font-size:14px; color:#7a5320; margin:0 0 8px; display:flex; justify-content:space-between; align-items:center; }
@@ -85,8 +89,8 @@
         background:linear-gradient(#ffffff55,transparent); border-radius:22px 22px 0 0; pointer-events:none; }
   /* 작은 화면 대응 */
   @media (max-width:380px){
-    h1{ font-size:25px; } .ball{ width:31px; height:31px; font-size:13px; } .tag{ width:46px; }
-    .balls{ gap:5px; } .wrap{ padding:16px 12px 36px; }
+    h1{ font-size:25px; } .ball{ width:30px; height:30px; font-size:12px; } .tag{ width:56px; font-size:9px; }
+    .sum{ width:32px; font-size:9px; } .balls{ gap:4px; } .wrap{ padding:16px 12px 36px; }
   }
   /* 큰 화면: 가운데 살짝 띄우기 */
   @media (min-width:560px){ .wrap{ padding-top:30px; } }
@@ -106,17 +110,18 @@
 
   <div class="panel">
     <div class="modes">
-      <button id="mA" class="on" onclick="setMode('A')">🍀 A · 행운고정</button>
-      <button id="mB" onclick="setMode('B')">🎲 B · 새로뽑기</button>
+      <button id="mA" class="on" onclick="setMode('A')">🔮 A · 초월고정</button>
+      <button id="mB" onclick="setMode('B')">🎲 B · 볼츠만재탐색</button>
     </div>
-    <button class="draw" onclick="draw()">번호 뽑기 ✨</button>
-    <div class="hint" id="hint">A: 행운 고정 — 같은 주엔 항상 같은 번호 · B: 매번 새 시드</div>
+    <button class="draw" onclick="draw()">초월 번호 뽑기 ✨</button>
+    <div class="hint" id="hint">A: 🔮 PMI그래프·푸리에스펙트럼·KL동적구간·볼츠만온도·20:35 KST 고정</div>
+    <div class="cosmic" id="cosmic">심층 우주·엔트로피 공명 계산 중…</div>
     <div class="drum" id="drum"></div>
   </div>
 
   <div id="tickets"></div>
 
-  <div class="foot">🥭 망고네에서 오늘도 행운을 빌어요 ✨</div>
+  <div class="foot">🥭 이상치제거 × PMI그래프 × DFT스펙트럼 × KL동적구간 × 볼츠만노이즈 × 반골EV ✨</div>
 
   <div class="panel logwrap">
     <h3>📝 우리가 뽑은 기록 <span onclick="clearLog()">전체삭제</span></h3>
@@ -125,50 +130,279 @@
 </div>
 
 <script>
-const FALLBACK = [{"no":1208,"n":[6,27,30,36,38,42],"b":25,"d":"2026-01-24"},{"no":1209,"n":[2,17,20,35,37,39],"b":24,"d":"2026-01-31"},{"no":1210,"n":[1,7,9,17,27,38],"b":31,"d":"2026-02-07"},{"no":1211,"n":[23,26,27,35,38,40],"b":10,"d":"2026-02-14"},{"no":1212,"n":[5,8,25,31,41,44],"b":45,"d":"2026-02-21"},{"no":1213,"n":[5,11,25,27,36,38],"b":2,"d":"2026-02-28"},{"no":1214,"n":[10,15,19,27,30,33],"b":14,"d":"2026-03-07"},{"no":1215,"n":[13,15,19,21,44,45],"b":39,"d":"2026-03-14"},{"no":1216,"n":[3,10,14,15,23,24],"b":25,"d":"2026-03-21"},{"no":1217,"n":[8,10,15,20,29,31],"b":41,"d":"2026-03-28"},{"no":1218,"n":[3,28,31,32,42,45],"b":25,"d":"2026-04-04"},{"no":1219,"n":[1,2,15,28,39,45],"b":31,"d":"2026-04-11"},{"no":1220,"n":[2,22,25,28,34,43],"b":16,"d":"2026-04-18"},{"no":1221,"n":[6,13,18,28,30,36],"b":9,"d":"2026-04-25"},{"no":1222,"n":[4,11,17,22,32,41],"b":34,"d":"2026-05-02"},{"no":1223,"n":[16,18,20,32,33,39],"b":26,"d":"2026-05-09"},{"no":1224,"n":[9,18,21,27,44,45],"b":28,"d":"2026-05-16"},{"no":1225,"n":[8,9,19,25,41,42],"b":33,"d":"2026-05-23"},{"no":1226,"n":[4,6,13,17,26,28],"b":41,"d":"2026-05-30"},{"no":1227,"n":[1,14,16,34,41,44],"b":13,"d":"2026-06-06"},{"no":1228,"n":[24,29,30,31,35,44],"b":1,"d":"2026-06-13"},{"no":1229,"n":[12,13,29,34,37,42],"b":16,"d":"2026-06-20"}];
-const LUCKY_SEED=8316, W=20, N=45;
+const FALLBACK = [{"no":1230,"n":[3,8,9,22,28,42],"b":45,"d":"2026-06-27"},{"no":1231,"n":[4,13,14,18,31,38],"b":15,"d":"2026-07-04"},{"no":1232,"n":[12,15,19,22,24,36],"b":3,"d":"2026-07-11"},{"no":1233,"n":[2,7,20,25,37,40],"b":29,"d":"2026-07-18"},{"no":1234,"n":[1,15,19,31,35,43],"b":27,"d":"2026-07-25"},{"no":1235,"n":[6,7,11,15,39,43],"b":20,"d":"2026-08-01"},{"no":1236,"n":[12,18,21,29,34,38],"b":10,"d":"2026-08-08"},{"no":1237,"n":[10,20,23,34,37,40],"b":36,"d":"2026-08-15"},{"no":1238,"n":[2,13,18,32,38,42],"b":22,"d":"2026-08-22"},{"no":1239,"n":[11,13,22,32,33,36],"b":8,"d":"2026-08-29"},{"no":1240,"n":[11,13,19,20,31,44],"b":27,"d":"2026-09-05"},{"no":1241,"n":[7,13,16,23,24,43],"b":9,"d":"2026-09-12"},{"no":1242,"n":[2,4,10,16,31,41],"b":9,"d":"2026-09-19"},{"no":1243,"n":[9,18,24,38,43,44],"b":35,"d":"2026-09-26"},{"no":1244,"n":[1,13,18,26,34,38],"b":25,"d":"2026-10-03"},{"no":1245,"n":[4,5,25,28,32,42],"b":12,"d":"2026-10-10"},{"no":1246,"n":[16,22,23,24,27,28],"b":6,"d":"2026-10-17"},{"no":1247,"n":[8,14,21,22,42,45],"b":24,"d":"2026-10-24"},{"no":1248,"n":[16,18,27,36,38,42],"b":22,"d":"2026-10-31"},{"no":1249,"n":[2,11,16,25,34,35],"b":14,"d":"2026-11-07"},{"no":1250,"n":[1,5,18,23,27,28],"b":8,"d":"2026-11-14"},{"no":1251,"n":[14,18,19,29,40,45],"b":1,"d":"2026-11-21"}];
+const LUCKY_SEED=8316, N=45, VENUS_START=262; // 비너스(Venus) 추첨기 교체 기준: 제262회 (2007-12-08~)
+const STEMS=['갑','을','병','정','무','기','경','신','임','계'];
+const BRANCHES=['자','축','인','묘','진','사','오','미','신','유','술','해'];
+const MOON_NAMES=['신월','초승달','상현달','차오르는달','보름달','기우는달','하현달','그믐달'];
+const SOLAR_TERMS=['춘분','청명','곡우','입하','소만','망종','하지','소서','대서','입추','처서','백로','추분','한로','상강','입동','소설','대설','동지','소한','대한','입춘','우수','경칩'];
+const DEC_NAMES=['단번','10대','20대','30대','40대'];
+const DEC_SIZES=[9,10,10,10,6];
+const decOf=n=>Math.min(4,Math.floor(n/10));
 
 function rng(seed){ let a=seed>>>0; return function(){ a|=0; a=a+0x6D2B79F5|0;
   let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 function shuffle(arr,rand){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(rand()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
-function makePools(recent){
-  const freq={}, last={}; for(let n=1;n<=N;n++){freq[n]=0; last[n]=-1;}
-  recent.forEach((row,i)=> row.forEach(n=>{ freq[n]++; last[n]=i; }));
-  const nums=[...Array(N).keys()].map(x=>x+1);
-  return { cold:[...nums].sort((a,b)=>freq[a]-freq[b]).slice(0,24),
-           hot:[...nums].sort((a,b)=>freq[b]-freq[a]).slice(0,24),
-           dead:[...nums].sort((a,b)=>(recent.length-1-last[b])-(recent.length-1-last[a])).slice(0,24),
-           crowd:nums.filter(n=>n>12) };
-}
-const RECIPE=[["cold24",[["cold",6]]],["dead24",[["dead",6]]],["cold3+hot3",[["cold",3],["hot",3]]],
-  ["dead3+hot3",[["dead",3],["hot",3]]],["crowd",[["crowd",6]]],["펼침3+dead3",[["spread",3],["dead",3]]],
-  ["펼침3+cold3",[["spread",3],["cold",3]]],["crowd",[["crowd",6]]],["펼침",[["spread",6]]],["펼침",[["spread",6]]]];
-function take(pool,k,rand,used){ const c=pool.filter(n=>!used.includes(n)); shuffle(c,rand); return c.slice(0,k); }
-function takeSpread(k,rand,used,covered){ let c=[...Array(N).keys()].map(x=>x+1).filter(n=>!used.includes(n));
-  shuffle(c,rand); c.sort((a,b)=>(covered[a]||0)-(covered[b]||0)); return c.slice(0,k); }
-function build(seed,recent){
-  const pools=makePools(recent), rand=rng(seed), covered={}, out=[];
-  for(const [label,parts] of RECIPE){ let used=[];
-    for(const [pn,k] of parts){ used=used.concat(pn==="spread"?takeSpread(k,rand,used,covered):take(pools[pn],k,rand,used)); }
-    while(used.length<6) used=used.concat(takeSpread(1,rand,used,covered));
-    const t=used.slice(0,6).sort((a,b)=>a-b); t.forEach(n=>covered[n]=(covered[n]||0)+1);
-    out.push([label,t]); }
-  return out;
+function zNorm(vec){
+  let s=0, s2=0; for(let n=1;n<=N;n++){ s+=vec[n]; s2+=vec[n]*vec[n]; }
+  const m=s/N, sd=Math.sqrt(Math.max(1e-9,s2/N-m*m)), o=Array(N+1).fill(0);
+  for(let n=1;n<=N;n++) o[n]=(vec[n]-m)/sd; return o;
 }
 
-let DRAWS=FALLBACK, MODE='A', NEXT=0, busy=false;
+// 실제 한국 로또 6/45 생방송 추첨 시각(매주 토요일 20:35:00 KST = 11:35:00 UTC, 서울 126.978°E) 기준 천문·역법 계산
+function getDrawTimeCosmic(lastDateStr){
+  const d=new Date(lastDateStr+'T11:35:00Z'); d.setUTCDate(d.getUTCDate()+7);
+  const ms=d.getTime(), jd=ms/86400000+2440587.5, D=jd-2451545.0, deg=Math.PI/180;
+  const synodic=29.53058867, phase=(((ms-Date.UTC(2000,0,6,18,14,0))/86400000%synodic)+synodic)%synodic/synodic;
+  const moonName=MOON_NAMES[Math.floor(((phase+1/16)%1)*8)], illum=Math.round((1-Math.cos(phase*2*Math.PI))*50);
+  const g=((357.529+0.98560028*D)%360+360)%360, q=((280.459+0.98564736*D)%360+360)%360;
+  const sunLon=((q+1.915*Math.sin(g*deg)+0.020*Math.sin(2*g*deg))%360+360)%360;
+  const solarTerm=SOLAR_TERMS[Math.floor(sunLon/15)%24];
+  const gmst=((280.46061837+360.98564736629*D)%360+360)%360, seoulLST=(gmst+126.978)%360;
+  const kstDate=new Date(ms+9*3600000).toISOString().slice(0,10);
+  const dayNum=Math.floor(Date.parse(kstDate+'T00:00:00Z')/86400000)-Math.floor(Date.UTC(2000,0,1)/86400000);
+  const gapjaIdx=((54+dayNum)%60+60)%60, stemIdx=gapjaIdx%10, branchIdx=gapjaIdx%12;
+  const hourStemIdx=((stemIdx%5)*2+10)%10;
+  return {
+    dateStr:kstDate, drawTimeKST:kstDate+' 20:35 KST', jd, phase, moonName, illum,
+    sunLon:+sunLon.toFixed(1), solarTerm, seoulLST:+seoulLST.toFixed(1),
+    gapjaIdx, stemIdx, branchIdx, gapja:STEMS[stemIdx]+BRANCHES[branchIdx],
+    hourStemIdx, hourGapja:STEMS[hourStemIdx]+BRANCHES[10]
+  };
+}
+// 조합 형태 통계 & 10대 절대/극희박 블랙리스트 판정
+function ticketStats(t){
+  const dec=[0,0,0,0,0], ends={}, diffs=new Set(), stepDiffs=new Set();
+  let sum=0, odds=0, run=1, maxRun=1, maxEnd=0;
+  for(let i=0;i<6;i++){
+    const x=t[i]; sum+=x; if(x&1) odds++; dec[decOf(x)]++;
+    const e=x%10; ends[e]=(ends[e]||0)+1; if(ends[e]>maxEnd) maxEnd=ends[e];
+    if(i>0){ stepDiffs.add(x-t[i-1]); if(x===t[i-1]+1){ run++; if(run>maxRun) maxRun=run; } else run=1; }
+    for(let j=i+1;j<6;j++) diffs.add(t[j]-x);
+  }
+  return { sum, odds, dec, activeDecades:dec.filter(c=>c>0).length, maxDecade:Math.max(...dec), maxRun, maxEnd, ac:diffs.size-5, isArith:stepDiffs.size===1 };
+}
+function isOutlier(t){
+  const st=ticketStats(t);
+  return st.isArith || st.maxRun>=4 || st.maxDecade>=5 || st.maxEnd>=4 || st.ac<=3 || st.odds===0 || st.odds===6 || st.sum<65 || st.sum>215;
+}
+function isBanned(t,pastSet,lastWinSet){
+  if(pastSet&&pastSet.has(t.join(','))) return true;
+  if(lastWinSet){ let rep=0; for(const x of t) if(lastWinSet.has(x)) rep++; if(rep>=4) return true; }
+  return isOutlier(t);
+}
+
+// 심층 신호 추출 (비너스 기기 교체 제262회 이후 데이터만 학습): 이상치 제거 + PMI 그래프 + DFT 스펙트럼 + KL 동적구간 + 건너뛰기(Lag-2) + 섀넌 주기 엔트로피
+function extractDeepSignals(allDraws,cosmic){
+  const venus=allDraws.filter(d=>d.no>=VENUS_START);
+  const src=venus.length>=2?venus:allDraws;
+  const T=src.length, clean=src.filter(d=>!isOutlier(d.n)), C=clean.length;
+  const last=src[T-1], prev2=src[T-2]||last;
+
+  // 1) W=ALL(비너스 262회~) 정제 주기-엔트로피
+  const pos=Array.from({length:N+1},()=>[]), freqAll=Array(N+1).fill(0);
+  clean.forEach((d,idx)=>d.n.forEach(x=>{ pos[x].push(idx); freqAll[x]++; }));
+  const gapEnt=Array(N+1).fill(0);
+  for(let n=1;n<=N;n++){
+    const p=pos[n]; if(p.length<2) continue;
+    const gaps=[], hist={};
+    for(let i=1;i<p.length;i++){ const g=p[i]-p[i-1]; gaps.push(g); const b=Math.min(20,g); hist[b]=(hist[b]||0)+1; }
+    const meanG=gaps.reduce((a,b)=>a+b,0)/gaps.length, curG=(C-1)-p[p.length-1];
+    let H=0; for(const k in hist){ const pr=hist[k]/gaps.length; H-=pr*Math.log2(pr); }
+    gapEnt[n]=-Math.abs(curG-meanG)/(meanG+1)+(4.2-H)*0.18;
+  }
+
+  // 2) PMI 동시출현 그래프 (45x45 상호정보량 친화도)
+  const co=Array.from({length:N+1},()=>new Uint16Array(N+1));
+  for(const d of clean){ const a=d.n; for(let i=0;i<6;i++) for(let j=i+1;j<6;j++){ co[a[i]][a[j]]++; co[a[j]][a[i]]++; } }
+  const anchors=[...new Set([...last.n,...prev2.n,last.b].filter(Boolean))];
+  const pmiScore=Array(N+1).fill(0);
+  for(let n=1;n<=N;n++){
+    const pn=(freqAll[n]+1)/(C+2); let s=0;
+    for(const anc of anchors){ if(anc===n) continue; s+=Math.log2(((co[n][anc]+0.25)/(C+2))/(pn*((freqAll[anc]+1)/(C+2)))); }
+    pmiScore[n]=s/anchors.length;
+  }
+
+  // 3) DFT 푸리에 스펙트럼 위상 공명 (번호별 주 주파수 파동 마루 예측)
+  const specWin=clean.slice(-64), M=specWin.length, specScore=Array(N+1).fill(0);
+  const periods=[4,5,6,7,8,9,10,12,15,18,21];
+  for(let n=1;n<=N;n++){
+    let bestAmp=0, bestPred=0;
+    for(const P of periods){
+      const w=2*Math.PI/P; let re=0, im=0;
+      for(let t=0;t<M;t++) if(specWin[t].n.includes(n)){ re+=Math.cos(w*t); im-=Math.sin(w*t); }
+      const amp=Math.hypot(re,im);
+      if(amp>bestAmp){ bestAmp=amp; bestPred=amp*Math.cos(Math.atan2(im,re)+w*M); }
+    }
+    specScore[n]=bestPred;
+  }
+
+  // 4) 하나 건너뛰기(Lag-2/Stride-2 W=15) + Lag-1 이월 + W=30/W=10 정제 모멘텀
+  const skipScore=Array(N+1).fill(0); let cnt=0;
+  for(let j=T-2;j>=0&&cnt<15;j-=2){ if(!isOutlier(src[j].n)){ const w=1.4/(1+cnt*0.12); src[j].n.forEach(x=>skipScore[x]+=w); cnt++; } }
+  last.n.forEach(x=>skipScore[x]+=0.9); if(last.b) skipScore[last.b]+=0.6;
+  prev2.n.forEach(x=>skipScore[x]+=1.15);
+  const win30=Array(N+1).fill(0);
+  clean.slice(-30).forEach(d=>d.n.forEach(x=>win30[x]+=0.35));
+  clean.slice(-10).forEach(d=>d.n.forEach(x=>win30[x]+=0.25));
+
+  // 5) 추첨 시각(20:35 KST) 천문·거울 공명
+  const cosmicScore=Array(N+1).fill(0), dayElem=Math.floor(cosmic.stemIdx/2), hourElem=Math.floor(cosmic.hourStemIdx/2);
+  const lstRad=cosmic.seoulLST*Math.PI/180, sunRad=cosmic.sunLon*Math.PI/180, mirrors=new Set(last.n.map(x=>46-x));
+  for(let n=1;n<=N;n++){
+    const elem=(n-1)%5;
+    cosmicScore[n]=(elem===dayElem?0.9:elem===hourElem?0.7:0)+Math.sin(2*Math.PI*(n/45+cosmic.phase*3)+lstRad)+0.5*Math.cos(2*Math.PI*(n/45)+sunRad)+(mirrors.has(n)?1.1:0);
+  }
+
+  // 6) KL-발산 동적 구간쌍 라우터 (매주 반등 구간쌍·상승 구간쌍·양극단 징검다리 쌍·3몰림 구간 자동 선정)
+  const recDec=[0,0,0,0,0], baseDec=[0,0,0,0,0];
+  clean.slice(-15).forEach(d=>d.n.forEach(x=>recDec[decOf(x)]++));
+  clean.forEach(d=>d.n.forEach(x=>baseDec[decOf(x)]++));
+  const recTot=recDec.reduce((a,b)=>a+b,0)||1, baseTot=baseDec.reduce((a,b)=>a+b,0)||1;
+  const decZ=[0,1,2,3,4].map(d=>{ const p=(recDec[d]+0.5)/(recTot+2.5), q=(baseDec[d]+0.5)/(baseTot+2.5); return (p-q)/Math.sqrt(q*(1-q)/recTot+1e-6); });
+  const pairs=[];
+  for(let a=0;a<5;a++) for(let b=a+1;b<5;b++) pairs.push({a,b,rebound:-(decZ[a]+decZ[b]),momentum:decZ[a]+decZ[b],isSkip:(b-a>=2),name:DEC_NAMES[a]+'+'+DEC_NAMES[b]});
+  const reboundPair=[...pairs].sort((x,y)=>y.rebound-x.rebound)[0];
+  const momentumPair=[...pairs].filter(p=>!(p.a===reboundPair.a&&p.b===reboundPair.b)).sort((x,y)=>y.momentum-x.momentum)[0];
+  const barbellPair=[...pairs].filter(p=>p.isSkip&&!(p.a===reboundPair.a&&p.b===reboundPair.b)&&!(p.a===momentumPair.a&&p.b===momentumPair.b)).sort((x,y)=>Math.abs(y.rebound)-Math.abs(x.rebound))[0];
+  const hotClusterDec=[0,1,2,3].sort((a,b)=>decZ[a]-decZ[b])[0];
+
+  return {
+    venusCount:T, cleanCount:C, outlierCount:T-C,
+    zGap:zNorm(gapEnt), zPmi:zNorm(pmiScore), zSpec:zNorm(specScore),
+    zSkip:zNorm(skipScore), zW30:zNorm(win30), zCos:zNorm(cosmicScore),
+    reboundPair, momentumPair, barbellPair, hotClusterDec
+  };
+}
+
+// 안티-크라우드 기댓값(EV) 스코어러
+function antiCrowdScore(t,lastWinSet){
+  let score=100;
+  const high=t.filter(n=>n>31).length; score+=(high===0?-28:high===1?-6:high<=3?12:8);
+  const low12=t.filter(n=>n<=12).length; if(low12>=4) score-=18; else if(low12===3) score-=5;
+  const diffs=[]; for(let i=1;i<6;i++) diffs.push(t[i]-t[i-1]);
+  const ud=new Set(diffs).size; score+=(ud<=2?-35:ud===3?-8:6);
+  const rows=t.map(n=>Math.floor((n-1)/7)), cols=t.map(n=>(n-1)%7);
+  const d1=t.map((_,i)=>rows[i]-cols[i]), d2=t.map((_,i)=>rows[i]+cols[i]);
+  const maxSame=arr=>{ const m={}; let mx=0; for(const v of arr){ m[v]=(m[v]||0)+1; if(m[v]>mx) mx=m[v]; } return mx; };
+  if(maxSame(rows)>=4) score-=22; if(maxSame(cols)>=4) score-=25;
+  if(maxSame(d1)>=4||maxSame(d2)>=4) score-=22;
+  const me=maxSame(t.map(n=>n%10)); if(me>=4) score-=20; else if(me===3) score-=6;
+  if(t.filter(n=>n%5===0).length>=4) score-=18; if(t.filter(n=>n%7===0).length>=4) score-=18;
+  if(t.filter(n=>lastWinSet.has(n)).length>=3) score-=18;
+  const sum=t.reduce((a,b)=>a+b,0); if(sum>=115&&sum<=195) score+=6;
+  return score;
+}
+
+// 볼츠만 온도(tau) 기반 번호 풀 가지치기 & 확률적 샘플링
+function boltzmannPick(pool,scoreVec,k,tau,rand,wantConsec){
+  const cands=[...pool].sort((a,b)=>scoreVec[b]-scoreVec[a]);
+  const narrowed=(tau<=0.7&&cands.length>k+4)?cands.slice(0,Math.max(k+3,Math.ceil(cands.length*0.72))):cands;
+  const picked=[], avail=[...narrowed];
+  if(wantConsec==='yes'&&k>=2){
+    const pairs=[]; for(const a of avail) if(avail.includes(a+1)) pairs.push([a,a+1,(scoreVec[a]+scoreVec[a+1])/2]);
+    if(pairs.length){
+      const mx=Math.max(...pairs.map(p=>p[2])), ws=pairs.map(p=>Math.exp((p[2]-mx)/Math.max(0.25,tau)));
+      let r=rand()*ws.reduce((a,b)=>a+b,0), ch=pairs[0];
+      for(let i=0;i<pairs.length;i++){ r-=ws[i]; if(r<=0){ ch=pairs[i]; break; } }
+      picked.push(ch[0],ch[1]); avail.splice(avail.indexOf(ch[0]),1); avail.splice(avail.indexOf(ch[1]),1);
+    }
+  }
+  while(picked.length<k&&avail.length>0){
+    let sub=avail;
+    if(wantConsec==='no'){ const na=avail.filter(x=>!picked.includes(x-1)&&!picked.includes(x+1)); if(na.length>=k-picked.length) sub=na; }
+    const mx=Math.max(...sub.map(x=>scoreVec[x])), ws=sub.map(x=>Math.exp((scoreVec[x]-mx)/Math.max(0.25,tau)));
+    let r=rand()*ws.reduce((a,b)=>a+b,0), ch=sub[0];
+    for(let i=0;i<sub.length;i++){ r-=ws[i]; if(r<=0){ ch=sub[i]; break; } }
+    picked.push(ch); avail.splice(avail.indexOf(ch),1);
+  }
+  return picked.sort((a,b)=>a-b);
+}
+function sampleQuotaTicket(quota,baseVec,covered,prevTickets,tau,rand,wantConsec,pastSet,lastWinSet,ovW,maxOv){
+  const vec=Array(N+1).fill(0); for(let n=1;n<=N;n++) vec[n]=baseVec[n]-(covered[n]||0)*ovW;
+  let best=null, bestScore=-Infinity, bestOv=99;
+  for(let tries=0;tries<48;tries++){
+    let t=[];
+    if(quota){
+      for(let d=0;d<5;d++){
+        const k=quota[d]; if(!k) continue;
+        const dPool=[]; for(let n=1;n<=N;n++) if(decOf(n)===d) dPool.push(n);
+        t=t.concat(boltzmannPick(dPool,vec,k,tau+tries*0.05,rand,k>=2?wantConsec:null));
+      }
+      t.sort((a,b)=>a-b);
+    } else {
+      t=boltzmannPick(Array.from({length:N},(_,i)=>i+1),vec,6,tau+tries*0.05,rand,wantConsec);
+    }
+    if(t.length!==6||new Set(t).size!==6||isBanned(t,pastSet,lastWinSet)) continue;
+    let ov=0; for(const pt of prevTickets){ let c=0; for(const x of t) if(pt.includes(x)) c++; if(c>ov) ov=c; }
+    const st=ticketStats(t), uncov=t.filter(x=>!covered[x]).length;
+    let sc=antiCrowdScore(t,lastWinSet)+t.reduce((a,x)=>a+baseVec[x]*3.5,0)+uncov*(ovW*4)-ov*45;
+    if(wantConsec==='yes'&&st.maxRun>=2) sc+=12; if(wantConsec==='no'&&st.maxRun===1) sc+=12;
+    const ok=ov<=maxOv, bOk=bestOv<=maxOv;
+    if((ok&&!bOk)||(ok===bOk&&(ov<bestOv||(ov===bestOv&&sc>bestScore)))){ bestOv=ov; bestScore=sc; best=t; }
+  }
+  return best;
+}
+function makePairQuota(a,b,rand){
+  const q=[0,0,0,0,0]; q[a]=2; q[b]=2;
+  const others=[0,1,2,3,4].filter(d=>d!==a&&d!==b); shuffle(others,rand);
+  if(rand()<0.45&&DEC_SIZES[a]>=9){ q[a]=3; q[others[0]]=1; } else { q[others[0]]=1; q[others[1]]=1; }
+  return q;
+}
+function build(seed,allDraws,pastSet){
+  const T=allDraws.length, last=allDraws[T-1], drawNo=last.no+1;
+  const cosmic=getDrawTimeCosmic(last.d), lastWinSet=new Set(last.n);
+  const sig=extractDeepSignals(allDraws,cosmic);
+  const rand=rng((seed^(drawNo*2654435761)^(cosmic.gapjaIdx*40503)^(Math.round(cosmic.seoulLST*10)*2246822519))>>>0);
+  const mix=(g,p,s,k,w,c)=>{ const o=Array(N+1).fill(0); for(let n=1;n<=N;n++) o[n]=sig.zGap[n]*g+sig.zPmi[n]*p+sig.zSpec[n]*s+sig.zSkip[n]*k+sig.zW30[n]*w+sig.zCos[n]*c; return o; };
+  const qReb=makePairQuota(sig.reboundPair.a,sig.reboundPair.b,rand);
+  const qMom=makePairQuota(sig.momentumPair.a,sig.momentumPair.b,rand);
+  const qBar=makePairQuota(sig.barbellPair.a,sig.barbellPair.b,rand);
+  const qCl=[0,0,0,0,0]; qCl[sig.hotClusterDec]=3;
+  const clO=[0,1,2,3,4].filter(d=>d!==sig.hotClusterDec); shuffle(clO,rand);
+  qCl[clO[0]]=1; qCl[clO[1]]=1; qCl[clO[2]]=1;
+
+  const specs=[
+    { lbl:'📊 엔트로피5구간', q:[1,1,1,2,1], vec:mix(1.4,0.4,0.5,0.4,0.3,0.4), tau:0.65, consec:null, ovW:2.2 },
+    { lbl:'⏭️ 건너뛰기연번', q:[1,2,1,1,1], vec:mix(0.4,0.5,0.3,1.5,0.4,0.3), tau:0.55, consec:'yes', ovW:2.2 },
+    { lbl:'🌊 스펙트럼비연번', q:[1,1,2,1,1], vec:mix(0.3,0.4,1.5,0.3,0.6,0.3), tau:0.60, consec:'no', ovW:2.2 },
+    { lbl:'🔄 '+sig.reboundPair.name, q:qReb, vec:mix(1.0,0.8,0.6,0.5,0.2,0.4), tau:0.50, consec:null, ovW:2.0 },
+    { lbl:'🔥 '+sig.momentumPair.name, q:qMom, vec:mix(0.3,0.7,0.5,1.0,1.2,0.3), tau:0.50, consec:'yes', ovW:2.0 },
+    { lbl:'🌉 '+sig.barbellPair.name, q:qBar, vec:mix(0.5,0.9,0.7,0.4,0.3,0.9), tau:0.55, consec:'no', ovW:2.2 },
+    { lbl:'🕸️ PMI·'+DEC_NAMES[sig.hotClusterDec]+'3', q:qCl, vec:mix(0.5,1.6,0.4,0.6,0.3,0.4), tau:0.55, consec:null, ovW:2.4 },
+    { lbl:'✨ 미답커버교차', q:null, vec:mix(0.8,0.8,0.8,0.8,0.6,0.6), tau:0.70, consec:null, ovW:8.0 },
+    { lbl:'🔮 초월앙상블', q:null, vec:mix(0.7,0.7,0.7,1.1,0.5,0.9), tau:0.85, consec:'yes', ovW:8.0 },
+    { lbl:'⚡ 볼츠만노이즈', q:null, vec:mix(0.5,0.5,0.5,0.5,0.5,0.5), tau:1.90, consec:null, ovW:6.5 }
+  ];
+  const covered={}, tickets=[], prevNums=[];
+  for(const sp of specs){
+    let t=sampleQuotaTicket(sp.q,sp.vec,covered,prevNums,sp.tau,rand,sp.consec,pastSet,lastWinSet,sp.ovW,1);
+    if(!t) t=sampleQuotaTicket(null,sp.vec,covered,prevNums,1.4,rand,null,pastSet,lastWinSet,6.0,2);
+    t.forEach(x=>covered[x]=(covered[x]||0)+1); prevNums.push(t);
+    tickets.push([sp.lbl,t,antiCrowdScore(t,lastWinSet)]);
+  }
+  const uniqueCov=Object.keys(covered).length;
+  let maxOv=0; for(let i=0;i<10;i++) for(let j=i+1;j<10;j++){ const ov=tickets[i][1].filter(x=>tickets[j][1].includes(x)).length; if(ov>maxOv) maxOv=ov; }
+  const avgEV=Math.round(tickets.reduce((a,x)=>a+x[2],0)/10);
+  return { tickets, cosmic, sig, uniqueCov, maxOv, avgEV };
+}
+
+let DRAWS=FALLBACK, PAST_SET=new Set(FALLBACK.map(x=>x.n.join(','))), MODE='A', NEXT=0, busy=false;
 const cls=n=>'c'+Math.min(Math.floor((n-1)/10)+1,5);
 
 async function loadData(){
   try{ const SRC='https://smok95.github.io/'+'lo'+'tto'+'/results/all.json';
     const r=await fetch(SRC,{cache:'no-store'});
-    const j=await r.json(); DRAWS=j.slice(-30).map(x=>({no:x.draw_no,n:[...x.numbers].sort((a,b)=>a-b),b:x.bonus_no,d:x.date.slice(0,10)}));
+    const j=await r.json();
+    // 기당첨 6조합 중복 차단은 1회~최신회 전체 유지, 피처 학습은 비너스 교체(262회~) 이후만 사용
+    PAST_SET=new Set(j.map(x=>[...x.numbers].sort((a,b)=>a-b).join(',')));
+    DRAWS=j.filter(x=>x.draw_no>=VENUS_START).map(x=>({no:x.draw_no,n:[...x.numbers].sort((a,b)=>a-b),b:x.bonus_no,d:x.date.slice(0,10)}));
   }catch(e){}
   const last=DRAWS[DRAWS.length-1]; NEXT=last.no+1;
   document.getElementById('meta').textContent=`최신 ${last.no}회 (${last.d}) → 다음 제${NEXT}회 🎯`;
 }
 function setMode(m){ MODE=m; mA.className=m==='A'?'on':''; mB.className=m==='B'?'on':'';
-  hint.textContent=m==='A'?'A: 🍀 행운 시드 고정 — 같은 주엔 항상 같은 번호':'B: 🎲 매번 새로운 시드로 뽑기 (전략은 그대로 적용)'; }
+  hint.textContent=m==='A'?'A: 🔮 비너스(262회~) PMI·스펙트럼·KL동적구간·볼츠만·20:35 KST 고정':'B: 🎲 볼츠만 제어 노이즈 재탐색 (비너스 262회~·10대차단·중복≤1 유지)'; }
 
 function showDrum(){ const d=document.getElementById('drum'); d.className='drum show';
   const demo=[7,18,24,33,41,5]; d.innerHTML=demo.map((n,i)=>`<div class="tball ${cls(n)}" style="animation-delay:${i*.08}s">?</div>`).join(''); }
@@ -177,18 +411,19 @@ function hideDrum(){ document.getElementById('drum').className='drum'; }
 function draw(){
   if(busy) return; busy=true;
   showDrum();
-  const recent=DRAWS.slice(-W).map(x=>x.n);
   const seed=MODE==='A'?LUCKY_SEED:(Date.now()%4294967296);
-  const tickets=build(seed,recent);
+  const {tickets,cosmic,sig,uniqueCov,maxOv,avgEV}=build(seed,DRAWS,PAST_SET);
   setTimeout(()=>{
     hideDrum();
+    document.getElementById('cosmic').innerHTML=`🌙 제${NEXT}회 <b>${cosmic.drawTimeKST}</b> · ${cosmic.moonName} ${cosmic.illum}% · ${cosmic.solarTerm} · <b>${cosmic.gapja}일 ${cosmic.hourGapja}시</b><br>🎯 이번 주 KL동적구간: <b>반등(${sig.reboundPair.name})</b> · <b>상승(${sig.momentumPair.name})</b> · <b>양극(${sig.barbellPair.name})</b>
+      <div class="pills"><span class="pill">비너스(262~) 정제 ${sig.cleanCount}/${sig.venusCount}회</span><span class="pill">${uniqueCov}/45 커버·중복≤${maxOv}</span><span class="pill">기당첨 ${PAST_SET.size}건+10대차단</span><span class="pill">반골EV ${avgEV}점</span></div>`;
     const box=document.getElementById('tickets'); box.innerHTML='';
-    tickets.forEach(([label,t],i)=>{
+    tickets.forEach(([label,t,ev],i)=>{
       const row=document.createElement('div'); row.className='row in'; row.style.animationDelay=(i*80)+'ms';
-      const sum=t.reduce((a,b)=>a+b,0);
-      row.innerHTML=`<div class="tag">${i+1}<br>${label}</div>
+      const sum=t.reduce((a,b)=>a+b,0), parts=label.split(' ');
+      row.innerHTML=`<div class="tag">${i+1} · ${parts[0]}<br>${parts.slice(1).join(' ')}</div>
         <div class="balls">${t.map((n,j)=>`<div class="ball drop ${cls(n)}" style="animation-delay:${i*80+j*70+200}ms">${n}</div>`).join('')}</div>
-        <div class="sum">합<br>${sum}</div>`;
+        <div class="sum">합${sum}<br>EV${ev}</div>`;
       box.appendChild(row);
     });
     fire();
