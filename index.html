@@ -114,14 +114,14 @@
       <button id="mB" onclick="setMode('B')">🎲 B · 볼츠만재탐색</button>
     </div>
     <button class="draw" onclick="draw()">초월 번호 뽑기 ✨</button>
-    <div class="hint" id="hint">A: 🔮 PMI그래프·푸리에스펙트럼·KL동적구간·볼츠만온도·20:35 KST 고정</div>
-    <div class="cosmic" id="cosmic">심층 우주·엔트로피 공명 계산 중…</div>
+    <div class="hint" id="hint">A: 🔮 비너스(262회~) 전주비교·유사이력(W3/W5/W8)·드리프트·피보나치헤지 고정</div>
+    <div class="cosmic" id="cosmic">전주 비교·유사 이력 윈도우 분석 중…</div>
     <div class="drum" id="drum"></div>
   </div>
 
   <div id="tickets"></div>
 
-  <div class="foot">🥭 이상치제거 × PMI그래프 × DFT스펙트럼 × KL동적구간 × 볼츠만노이즈 × 반골EV ✨</div>
+  <div class="foot">🥭 비너스(262~) 유사이력kNN × 전주드리프트 × 마르코프 × 피보나치헤지 × 45커버 ✨</div>
 
   <div class="panel logwrap">
     <h3>📝 우리가 뽑은 기록 <span onclick="clearLog()">전체삭제</span></h3>
@@ -132,24 +132,22 @@
 <script>
 const FALLBACK = [{"no":1230,"n":[3,8,9,22,28,42],"b":45,"d":"2026-06-27"},{"no":1231,"n":[4,13,14,18,31,38],"b":15,"d":"2026-07-04"},{"no":1232,"n":[12,15,19,22,24,36],"b":3,"d":"2026-07-11"},{"no":1233,"n":[2,7,20,25,37,40],"b":29,"d":"2026-07-18"},{"no":1234,"n":[1,15,19,31,35,43],"b":27,"d":"2026-07-25"},{"no":1235,"n":[6,7,11,15,39,43],"b":20,"d":"2026-08-01"},{"no":1236,"n":[12,18,21,29,34,38],"b":10,"d":"2026-08-08"},{"no":1237,"n":[10,20,23,34,37,40],"b":36,"d":"2026-08-15"},{"no":1238,"n":[2,13,18,32,38,42],"b":22,"d":"2026-08-22"},{"no":1239,"n":[11,13,22,32,33,36],"b":8,"d":"2026-08-29"},{"no":1240,"n":[11,13,19,20,31,44],"b":27,"d":"2026-09-05"},{"no":1241,"n":[7,13,16,23,24,43],"b":9,"d":"2026-09-12"},{"no":1242,"n":[2,4,10,16,31,41],"b":9,"d":"2026-09-19"},{"no":1243,"n":[9,18,24,38,43,44],"b":35,"d":"2026-09-26"},{"no":1244,"n":[1,13,18,26,34,38],"b":25,"d":"2026-10-03"},{"no":1245,"n":[4,5,25,28,32,42],"b":12,"d":"2026-10-10"},{"no":1246,"n":[16,22,23,24,27,28],"b":6,"d":"2026-10-17"},{"no":1247,"n":[8,14,21,22,42,45],"b":24,"d":"2026-10-24"},{"no":1248,"n":[16,18,27,36,38,42],"b":22,"d":"2026-10-31"},{"no":1249,"n":[2,11,16,25,34,35],"b":14,"d":"2026-11-07"},{"no":1250,"n":[1,5,18,23,27,28],"b":8,"d":"2026-11-14"},{"no":1251,"n":[14,18,19,29,40,45],"b":1,"d":"2026-11-21"}];
 const LUCKY_SEED=8316, N=45, VENUS_START=262; // 비너스(Venus) 추첨기 교체 기준: 제262회 (2007-12-08~)
+const FIB_W=[3,5,8,13,21,34,55,89,999];
 const STEMS=['갑','을','병','정','무','기','경','신','임','계'];
 const BRANCHES=['자','축','인','묘','진','사','오','미','신','유','술','해'];
 const MOON_NAMES=['신월','초승달','상현달','차오르는달','보름달','기우는달','하현달','그믐달'];
 const SOLAR_TERMS=['춘분','청명','곡우','입하','소만','망종','하지','소서','대서','입추','처서','백로','추분','한로','상강','입동','소설','대설','동지','소한','대한','입춘','우수','경칩'];
-const DEC_NAMES=['단번','10대','20대','30대','40대'];
-const DEC_SIZES=[9,10,10,10,6];
 const decOf=n=>Math.min(4,Math.floor(n/10));
 
 function rng(seed){ let a=seed>>>0; return function(){ a|=0; a=a+0x6D2B79F5|0;
   let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
-function shuffle(arr,rand){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(rand()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
 function zNorm(vec){
   let s=0, s2=0; for(let n=1;n<=N;n++){ s+=vec[n]; s2+=vec[n]*vec[n]; }
   const m=s/N, sd=Math.sqrt(Math.max(1e-9,s2/N-m*m)), o=Array(N+1).fill(0);
   for(let n=1;n<=N;n++) o[n]=(vec[n]-m)/sd; return o;
 }
 
-// 실제 한국 로또 6/45 생방송 추첨 시각(매주 토요일 20:35:00 KST = 11:35:00 UTC, 서울 126.978°E) 기준 천문·역법 계산
+// 실제 한국 로또 6/45 생방송 추첨 시각(매주 토요일 20:35:00 KST = 11:35:00 UTC, 서울 126.978°E) 기준 천문·역법 메타 정보
 function getDrawTimeCosmic(lastDateStr){
   const d=new Date(lastDateStr+'T11:35:00Z'); d.setUTCDate(d.getUTCDate()+7);
   const ms=d.getTime(), jd=ms/86400000+2440587.5, D=jd-2451545.0, deg=Math.PI/180;
@@ -158,16 +156,13 @@ function getDrawTimeCosmic(lastDateStr){
   const g=((357.529+0.98560028*D)%360+360)%360, q=((280.459+0.98564736*D)%360+360)%360;
   const sunLon=((q+1.915*Math.sin(g*deg)+0.020*Math.sin(2*g*deg))%360+360)%360;
   const solarTerm=SOLAR_TERMS[Math.floor(sunLon/15)%24];
-  const gmst=((280.46061837+360.98564736629*D)%360+360)%360, seoulLST=(gmst+126.978)%360;
   const kstDate=new Date(ms+9*3600000).toISOString().slice(0,10);
   const dayNum=Math.floor(Date.parse(kstDate+'T00:00:00Z')/86400000)-Math.floor(Date.UTC(2000,0,1)/86400000);
   const gapjaIdx=((54+dayNum)%60+60)%60, stemIdx=gapjaIdx%10, branchIdx=gapjaIdx%12;
   const hourStemIdx=((stemIdx%5)*2+10)%10;
   return {
-    dateStr:kstDate, drawTimeKST:kstDate+' 20:35 KST', jd, phase, moonName, illum,
-    sunLon:+sunLon.toFixed(1), solarTerm, seoulLST:+seoulLST.toFixed(1),
-    gapjaIdx, stemIdx, branchIdx, gapja:STEMS[stemIdx]+BRANCHES[branchIdx],
-    hourStemIdx, hourGapja:STEMS[hourStemIdx]+BRANCHES[10]
+    dateStr:kstDate, drawTimeKST:kstDate+' 20:35 KST', moonName, illum, solarTerm,
+    gapja:STEMS[stemIdx]+BRANCHES[branchIdx], hourGapja:STEMS[hourStemIdx]+BRANCHES[10]
   };
 }
 // 조합 형태 통계 & 10대 절대/극희박 블랙리스트 판정
@@ -192,16 +187,36 @@ function isBanned(t,pastSet,lastWinSet){
   return isOutlier(t);
 }
 
-// 심층 신호 추출 (비너스 기기 교체 제262회 이후 데이터만 학습): 이상치 제거 + PMI 그래프 + DFT 스펙트럼 + KL 동적구간 + 건너뛰기(Lag-2) + 섀넌 주기 엔트로피
-function extractDeepSignals(allDraws,cosmic){
+// v6 핵심 신호 추출: 십의자리 구간 하드코딩 완전 제거 → 비너스(262회~) 전주비교·유사이력kNN·포지션드리프트·마르코프·건너뛰기·피보나치헤지·주기엔트로피
+function extractWindowSignals(allDraws){
   const venus=allDraws.filter(d=>d.no>=VENUS_START);
-  const src=venus.length>=2?venus:allDraws;
+  const src=venus.length>=12?venus:allDraws;
   const T=src.length, clean=src.filter(d=>!isOutlier(d.n)), C=clean.length;
   const last=src[T-1], prev2=src[T-2]||last;
 
-  // 1) W=ALL(비너스 262회~) 정제 주기-엔트로피
-  const pos=Array.from({length:N+1},()=>[]), freqAll=Array(N+1).fill(0);
-  clean.forEach((d,idx)=>d.n.forEach(x=>{ pos[x].push(idx); freqAll[x]++; }));
+  // 1) 유사이력 k-NN 아날로그 예측 (최근 W주 흐름과 가장 닮은 비너스 과거 25개 주간을 찾아 그 다음 주 번호 집계)
+  function knnAnalog(W,K=25){
+    const sc=Array(N+1).fill(0);
+    if(T<=W+2) return sc;
+    const q=new Float32Array(N+1);
+    for(let lag=0;lag<W;lag++){ const w=1/(1+lag*0.4); for(const x of src[T-1-lag].n) q[x]+=w; }
+    const sims=[];
+    for(let j=W;j<=T-2;j++){
+      let dot=0;
+      for(let lag=0;lag<W;lag++){ const w=1/(1+lag*0.4); for(const x of src[j-lag].n) if(q[x]>0) dot+=q[x]*w; }
+      if(dot>0) sims.push([j,dot]);
+    }
+    sims.sort((a,b)=>b[1]-a[1]);
+    for(let k=0;k<Math.min(K,sims.length);k++){
+      const [j,sim]=sims[k]; for(const x of src[j+1].n) sc[x]+=sim;
+    }
+    return sc;
+  }
+  const zKnn5=zNorm(knnAnalog(5,25)), zKnn3=zNorm(knnAnalog(3,25)), zKnn8=zNorm(knnAnalog(8,25));
+
+  // 2) 비너스 전체(262회~) 정제 주기-엔트로피
+  const pos=Array.from({length:N+1},()=>[]);
+  clean.forEach((d,idx)=>d.n.forEach(x=>pos[x].push(idx)));
   const gapEnt=Array(N+1).fill(0);
   for(let n=1;n<=N;n++){
     const p=pos[n]; if(p.length<2) continue;
@@ -211,68 +226,62 @@ function extractDeepSignals(allDraws,cosmic){
     let H=0; for(const k in hist){ const pr=hist[k]/gaps.length; H-=pr*Math.log2(pr); }
     gapEnt[n]=-Math.abs(curG-meanG)/(meanG+1)+(4.2-H)*0.18;
   }
+  const zGap=zNorm(gapEnt);
 
-  // 2) PMI 동시출현 그래프 (45x45 상호정보량 친화도)
-  const co=Array.from({length:N+1},()=>new Uint16Array(N+1));
-  for(const d of clean){ const a=d.n; for(let i=0;i<6;i++) for(let j=i+1;j<6;j++){ co[a[i]][a[j]]++; co[a[j]][a[i]]++; } }
-  const anchors=[...new Set([...last.n,...prev2.n,last.b].filter(Boolean))];
-  const pmiScore=Array(N+1).fill(0);
-  for(let n=1;n<=N;n++){
-    const pn=(freqAll[n]+1)/(C+2); let s=0;
-    for(const anc of anchors){ if(anc===n) continue; s+=Math.log2(((co[n][anc]+0.25)/(C+2))/(pn*((freqAll[anc]+1)/(C+2)))); }
-    pmiScore[n]=s/anchors.length;
-  }
-
-  // 3) DFT 푸리에 스펙트럼 위상 공명 (번호별 주 주파수 파동 마루 예측)
-  const specWin=clean.slice(-64), M=specWin.length, specScore=Array(N+1).fill(0);
-  const periods=[4,5,6,7,8,9,10,12,15,18,21];
-  for(let n=1;n<=N;n++){
-    let bestAmp=0, bestPred=0;
-    for(const P of periods){
-      const w=2*Math.PI/P; let re=0, im=0;
-      for(let t=0;t<M;t++) if(specWin[t].n.includes(n)){ re+=Math.cos(w*t); im-=Math.sin(w*t); }
-      const amp=Math.hypot(re,im);
-      if(amp>bestAmp){ bestAmp=amp; bestPred=amp*Math.cos(Math.atan2(im,re)+w*M); }
+  // 3) 전주 대비 포지션 델타 드리프트 (전주 정렬 6개 위치 + 최근 12주 위치별 이동폭 투영)
+  const drift=Array(N+1).fill(0), wDrift=Math.min(12,T-1);
+  for(let slot=0;slot<6;slot++){
+    const basePos=last.n[slot];
+    for(let j=T-wDrift;j<T;j++){
+      const pred=Math.min(45,Math.max(1,basePos+(src[j].n[slot]-src[j-1].n[slot])));
+      drift[pred]+=1.0; if(pred>1) drift[pred-1]+=0.35; if(pred<45) drift[pred+1]+=0.35;
     }
-    specScore[n]=bestPred;
   }
+  const zDrift=zNorm(drift);
 
-  // 4) 하나 건너뛰기(Lag-2/Stride-2 W=15) + Lag-1 이월 + W=30/W=10 정제 모멘텀
-  const skipScore=Array(N+1).fill(0); let cnt=0;
-  for(let j=T-2;j>=0&&cnt<15;j-=2){ if(!isOutlier(src[j].n)){ const w=1.4/(1+cnt*0.12); src[j].n.forEach(x=>skipScore[x]+=w); cnt++; } }
-  last.n.forEach(x=>skipScore[x]+=0.9); if(last.b) skipScore[last.b]+=0.6;
-  prev2.n.forEach(x=>skipScore[x]+=1.15);
-  const win30=Array(N+1).fill(0);
-  clean.slice(-30).forEach(d=>d.n.forEach(x=>win30[x]+=0.35));
-  clean.slice(-10).forEach(d=>d.n.forEach(x=>win30[x]+=0.25));
-
-  // 5) 추첨 시각(20:35 KST) 천문·거울 공명
-  const cosmicScore=Array(N+1).fill(0), dayElem=Math.floor(cosmic.stemIdx/2), hourElem=Math.floor(cosmic.hourStemIdx/2);
-  const lstRad=cosmic.seoulLST*Math.PI/180, sunRad=cosmic.sunLon*Math.PI/180, mirrors=new Set(last.n.map(x=>46-x));
-  for(let n=1;n<=N;n++){
-    const elem=(n-1)%5;
-    cosmicScore[n]=(elem===dayElem?0.9:elem===hourElem?0.7:0)+Math.sin(2*Math.PI*(n/45+cosmic.phase*3)+lstRad)+0.5*Math.cos(2*Math.PI*(n/45)+sunRad)+(mirrors.has(n)?1.1:0);
+  // 4) 전주 방향성 마르코프 전이 P(y_t | x_{t-1})
+  const cntB=new Float32Array(N+1), tr1=Array.from({length:N+1},()=>new Float32Array(N+1));
+  for(let j=0;j<T;j++){
+    for(const x of src[j].n) cntB[x]++;
+    if(j>=1&&!isOutlier(src[j].n)) for(const x of src[j-1].n) for(const y of src[j].n) tr1[x][y]++;
   }
+  const mkv1=Array(N+1).fill(0);
+  for(let y=1;y<=N;y++){
+    const baseP=(cntB[y]+1)/(T+2); let s=0;
+    for(const x of last.n) s+=Math.log(((tr1[x][y]+0.5)/(cntB[x]+3))/baseP);
+    mkv1[y]=s;
+  }
+  const zMkv1=zNorm(mkv1);
 
-  // 6) KL-발산 동적 구간쌍 라우터 (매주 반등 구간쌍·상승 구간쌍·양극단 징검다리 쌍·3몰림 구간 자동 선정)
-  const recDec=[0,0,0,0,0], baseDec=[0,0,0,0,0];
-  clean.slice(-15).forEach(d=>d.n.forEach(x=>recDec[decOf(x)]++));
-  clean.forEach(d=>d.n.forEach(x=>baseDec[decOf(x)]++));
-  const recTot=recDec.reduce((a,b)=>a+b,0)||1, baseTot=baseDec.reduce((a,b)=>a+b,0)||1;
-  const decZ=[0,1,2,3,4].map(d=>{ const p=(recDec[d]+0.5)/(recTot+2.5), q=(baseDec[d]+0.5)/(baseTot+2.5); return (p-q)/Math.sqrt(q*(1-q)/recTot+1e-6); });
-  const pairs=[];
-  for(let a=0;a<5;a++) for(let b=a+1;b<5;b++) pairs.push({a,b,rebound:-(decZ[a]+decZ[b]),momentum:decZ[a]+decZ[b],isSkip:(b-a>=2),name:DEC_NAMES[a]+'+'+DEC_NAMES[b]});
-  const reboundPair=[...pairs].sort((x,y)=>y.rebound-x.rebound)[0];
-  const momentumPair=[...pairs].filter(p=>!(p.a===reboundPair.a&&p.b===reboundPair.b)).sort((x,y)=>y.momentum-x.momentum)[0];
-  const barbellPair=[...pairs].filter(p=>p.isSkip&&!(p.a===reboundPair.a&&p.b===reboundPair.b)&&!(p.a===momentumPair.a&&p.b===momentumPair.b)).sort((x,y)=>Math.abs(y.rebound)-Math.abs(x.rebound))[0];
-  const hotClusterDec=[0,1,2,3].sort((a,b)=>decZ[a]-decZ[b])[0];
+  // 5) 하나 건너뛰기(Lag-2 / Stride-2 W=15) + 전주 이월
+  const skip=Array(N+1).fill(0); let cnt=0;
+  for(let j=T-2;j>=0&&cnt<15;j-=2){ if(!isOutlier(src[j].n)){ const w=1.4/(1+cnt*0.12); src[j].n.forEach(x=>skip[x]+=w); cnt++; } }
+  last.n.forEach(x=>skip[x]+=0.9); if(last.b) skip[last.b]+=0.6;
+  prev2.n.forEach(x=>skip[x]+=1.15);
+  const zSkip=zNorm(skip);
 
-  return {
-    venusCount:T, cleanCount:C, outlierCount:T-C,
-    zGap:zNorm(gapEnt), zPmi:zNorm(pmiScore), zSpec:zNorm(specScore),
-    zSkip:zNorm(skipScore), zW30:zNorm(win30), zCos:zNorm(cosmicScore),
-    reboundPair, momentumPair, barbellPair, hotClusterDec
-  };
+  // 6) 피보나치 다중 윈도우 온라인 헤지 (W=3,5,8,13,21,34,55,89,ALL 최근 24주 실전 성과로 자동 가중)
+  const hw=FIB_W.map(()=>1.0), evalLen=Math.min(24,Math.max(0,T-15));
+  for(let step=T-evalLen;step<T;step++){
+    const act=new Set(src[step].n);
+    for(let e=0;e<FIB_W.length;e++){
+      const W=FIB_W[e], f=Array(N+1).fill(0), sl=W>=step?src.slice(0,step):src.slice(step-W,step);
+      for(const d of sl) for(const x of d.n) f[x]++;
+      const top6=Array.from({length:N},(_,k)=>k+1).sort((a,b)=>f[b]-f[a]).slice(0,6);
+      hw[e]*=Math.exp(0.25*(top6.filter(x=>act.has(x)).length-0.8));
+    }
+    const ws=hw.reduce((a,b)=>a+b,0); for(let e=0;e<FIB_W.length;e++) hw[e]/=ws;
+  }
+  let bestWIdx=0; for(let e=1;e<FIB_W.length;e++) if(hw[e]>hw[bestWIdx]) bestWIdx=e;
+  const hedge=Array(N+1).fill(0);
+  for(let e=0;e<FIB_W.length;e++){
+    const W=FIB_W[e], f=Array(N+1).fill(0), sl=W>=T?src:src.slice(T-W,T);
+    for(const d of sl) for(const x of d.n) f[x]++;
+    const zf=zNorm(f); for(let n=1;n<=N;n++) hedge[n]+=hw[e]*zf[n];
+  }
+  const zHedge=zNorm(hedge), topWinLabel=FIB_W[bestWIdx]===999?'ALL':'W'+FIB_W[bestWIdx];
+
+  return { venusCount:T, cleanCount:C, topWinLabel, zKnn5, zKnn3, zKnn8, zGap, zDrift, zMkv1, zSkip, zHedge };
 }
 
 // 안티-크라우드 기댓값(EV) 스코어러
@@ -294,12 +303,12 @@ function antiCrowdScore(t,lastWinSet){
   return score;
 }
 
-// 볼츠만 온도(tau) 기반 번호 풀 가지치기 & 확률적 샘플링
-function boltzmannPick(pool,scoreVec,k,tau,rand,wantConsec){
-  const cands=[...pool].sort((a,b)=>scoreVec[b]-scoreVec[a]);
-  const narrowed=(tau<=0.7&&cands.length>k+4)?cands.slice(0,Math.max(k+3,Math.ceil(cands.length*0.72))):cands;
+// 볼츠만 온도(tau) 풀 가지치기 & 제어 노이즈 샘플러
+function boltzmannPick(scoreVec,k,tau,rand,wantConsec,pruneRatio){
+  const cands=Array.from({length:N},(_,i)=>i+1).sort((a,b)=>scoreVec[b]-scoreVec[a]);
+  const narrowed=pruneRatio<1?cands.slice(0,Math.max(k+8,Math.ceil(N*pruneRatio))):cands;
   const picked=[], avail=[...narrowed];
-  if(wantConsec==='yes'&&k>=2){
+  if(wantConsec==='yes'){
     const pairs=[]; for(const a of avail) if(avail.includes(a+1)) pairs.push([a,a+1,(scoreVec[a]+scoreVec[a+1])/2]);
     if(pairs.length){
       const mx=Math.max(...pairs.map(p=>p[2])), ws=pairs.map(p=>Math.exp((p[2]-mx)/Math.max(0.25,tau)));
@@ -318,73 +327,53 @@ function boltzmannPick(pool,scoreVec,k,tau,rand,wantConsec){
   }
   return picked.sort((a,b)=>a-b);
 }
-function sampleQuotaTicket(quota,baseVec,covered,prevTickets,tau,rand,wantConsec,pastSet,lastWinSet,ovW,maxOv){
+function sampleTicket(baseVec,covered,prevTickets,tau,rand,wantConsec,pruneRatio,pastSet,lastWinSet,ovW,maxOv){
   const vec=Array(N+1).fill(0); for(let n=1;n<=N;n++) vec[n]=baseVec[n]-(covered[n]||0)*ovW;
   let best=null, bestScore=-Infinity, bestOv=99;
-  for(let tries=0;tries<48;tries++){
-    let t=[];
-    if(quota){
-      for(let d=0;d<5;d++){
-        const k=quota[d]; if(!k) continue;
-        const dPool=[]; for(let n=1;n<=N;n++) if(decOf(n)===d) dPool.push(n);
-        t=t.concat(boltzmannPick(dPool,vec,k,tau+tries*0.05,rand,k>=2?wantConsec:null));
-      }
-      t.sort((a,b)=>a-b);
-    } else {
-      t=boltzmannPick(Array.from({length:N},(_,i)=>i+1),vec,6,tau+tries*0.05,rand,wantConsec);
-    }
+  for(let tries=0;tries<56;tries++){
+    const t=boltzmannPick(vec,6,tau+tries*0.045,rand,wantConsec,pruneRatio);
     if(t.length!==6||new Set(t).size!==6||isBanned(t,pastSet,lastWinSet)) continue;
     let ov=0; for(const pt of prevTickets){ let c=0; for(const x of t) if(pt.includes(x)) c++; if(c>ov) ov=c; }
     const st=ticketStats(t), uncov=t.filter(x=>!covered[x]).length;
-    let sc=antiCrowdScore(t,lastWinSet)+t.reduce((a,x)=>a+baseVec[x]*3.5,0)+uncov*(ovW*4)-ov*45;
+    let sc=antiCrowdScore(t,lastWinSet)+t.reduce((a,x)=>a+baseVec[x]*4.0,0)+uncov*(ovW*4.5)-ov*50;
     if(wantConsec==='yes'&&st.maxRun>=2) sc+=12; if(wantConsec==='no'&&st.maxRun===1) sc+=12;
     const ok=ov<=maxOv, bOk=bestOv<=maxOv;
     if((ok&&!bOk)||(ok===bOk&&(ov<bestOv||(ov===bestOv&&sc>bestScore)))){ bestOv=ov; bestScore=sc; best=t; }
   }
   return best;
 }
-function makePairQuota(a,b,rand){
-  const q=[0,0,0,0,0]; q[a]=2; q[b]=2;
-  const others=[0,1,2,3,4].filter(d=>d!==a&&d!==b); shuffle(others,rand);
-  if(rand()<0.45&&DEC_SIZES[a]>=9){ q[a]=3; q[others[0]]=1; } else { q[others[0]]=1; q[others[1]]=1; }
-  return q;
-}
 function build(seed,allDraws,pastSet){
-  const T=allDraws.length, last=allDraws[T-1], drawNo=last.no+1;
+  const venus=allDraws.filter(d=>d.no>=VENUS_START);
+  const src=venus.length>=12?venus:allDraws;
+  const last=src[src.length-1], drawNo=last.no+1;
   const cosmic=getDrawTimeCosmic(last.d), lastWinSet=new Set(last.n);
-  const sig=extractDeepSignals(allDraws,cosmic);
-  const rand=rng((seed^(drawNo*2654435761)^(cosmic.gapjaIdx*40503)^(Math.round(cosmic.seoulLST*10)*2246822519))>>>0);
-  const mix=(g,p,s,k,w,c)=>{ const o=Array(N+1).fill(0); for(let n=1;n<=N;n++) o[n]=sig.zGap[n]*g+sig.zPmi[n]*p+sig.zSpec[n]*s+sig.zSkip[n]*k+sig.zW30[n]*w+sig.zCos[n]*c; return o; };
-  const qReb=makePairQuota(sig.reboundPair.a,sig.reboundPair.b,rand);
-  const qMom=makePairQuota(sig.momentumPair.a,sig.momentumPair.b,rand);
-  const qBar=makePairQuota(sig.barbellPair.a,sig.barbellPair.b,rand);
-  const qCl=[0,0,0,0,0]; qCl[sig.hotClusterDec]=3;
-  const clO=[0,1,2,3,4].filter(d=>d!==sig.hotClusterDec); shuffle(clO,rand);
-  qCl[clO[0]]=1; qCl[clO[1]]=1; qCl[clO[2]]=1;
+  const sig=extractWindowSignals(src);
+  const rand=rng((seed^(drawNo*2654435761))>>>0);
+  const mix=(k5,k3,k8,g,dr,m1,sk,hg)=>{ const o=Array(N+1).fill(0); for(let n=1;n<=N;n++) o[n]=sig.zKnn5[n]*k5+sig.zKnn3[n]*k3+sig.zKnn8[n]*k8+sig.zGap[n]*g+sig.zDrift[n]*dr+sig.zMkv1[n]*m1+sig.zSkip[n]*sk+sig.zHedge[n]*hg; return o; };
 
   const specs=[
-    { lbl:'📊 엔트로피5구간', q:[1,1,1,2,1], vec:mix(1.4,0.4,0.5,0.4,0.3,0.4), tau:0.65, consec:null, ovW:2.2 },
-    { lbl:'⏭️ 건너뛰기연번', q:[1,2,1,1,1], vec:mix(0.4,0.5,0.3,1.5,0.4,0.3), tau:0.55, consec:'yes', ovW:2.2 },
-    { lbl:'🌊 스펙트럼비연번', q:[1,1,2,1,1], vec:mix(0.3,0.4,1.5,0.3,0.6,0.3), tau:0.60, consec:'no', ovW:2.2 },
-    { lbl:'🔄 '+sig.reboundPair.name, q:qReb, vec:mix(1.0,0.8,0.6,0.5,0.2,0.4), tau:0.50, consec:null, ovW:2.0 },
-    { lbl:'🔥 '+sig.momentumPair.name, q:qMom, vec:mix(0.3,0.7,0.5,1.0,1.2,0.3), tau:0.50, consec:'yes', ovW:2.0 },
-    { lbl:'🌉 '+sig.barbellPair.name, q:qBar, vec:mix(0.5,0.9,0.7,0.4,0.3,0.9), tau:0.55, consec:'no', ovW:2.2 },
-    { lbl:'🕸️ PMI·'+DEC_NAMES[sig.hotClusterDec]+'3', q:qCl, vec:mix(0.5,1.6,0.4,0.6,0.3,0.4), tau:0.55, consec:null, ovW:2.4 },
-    { lbl:'✨ 미답커버교차', q:null, vec:mix(0.8,0.8,0.8,0.8,0.6,0.6), tau:0.70, consec:null, ovW:8.0 },
-    { lbl:'🔮 초월앙상블', q:null, vec:mix(0.7,0.7,0.7,1.1,0.5,0.9), tau:0.85, consec:'yes', ovW:8.0 },
-    { lbl:'⚡ 볼츠만노이즈', q:null, vec:mix(0.5,0.5,0.5,0.5,0.5,0.5), tau:1.90, consec:null, ovW:6.5 }
+    { lbl:'🔎 유사이력W5',   vec:mix(1.8,0.4,0.3,0.4,0.2,0.2,0.2,0.2), tau:0.50, consec:null,  prune:0.65, ovW:2.5 },
+    { lbl:'📊 주기엔트로피',  vec:mix(0.4,0.2,0.2,1.8,0.2,0.3,0.2,0.2), tau:0.55, consec:'no',  prune:0.68, ovW:2.5 },
+    { lbl:'🔭 유사이력W3',   vec:mix(0.4,1.7,0.3,0.3,0.3,0.3,0.2,0.2), tau:0.55, consec:'yes', prune:0.68, ovW:2.5 },
+    { lbl:'🕰️ 유사이력W8',   vec:mix(0.4,0.2,1.7,0.4,0.2,0.2,0.3,0.2), tau:0.55, consec:'no',  prune:0.70, ovW:2.6 },
+    { lbl:'📐 포지션드리프트', vec:mix(0.3,0.3,0.2,0.3,1.7,0.4,0.2,0.2), tau:0.60, consec:'yes', prune:0.72, ovW:2.8 },
+    { lbl:'🔗 전주마르코프',  vec:mix(0.3,0.2,0.2,0.3,0.3,1.7,0.3,0.2), tau:0.60, consec:'no',  prune:0.72, ovW:3.0 },
+    { lbl:'⏭️ 건너뛰기Lag2', vec:mix(0.3,0.2,0.3,0.3,0.2,0.3,1.7,0.3), tau:0.60, consec:'yes', prune:0.75, ovW:3.2 },
+    { lbl:'⚖️ 피보나치'+sig.topWinLabel, vec:mix(0.3,0.2,0.2,0.3,0.2,0.2,0.2,1.7), tau:0.65, consec:null, prune:0.85, ovW:6.5 },
+    { lbl:'🔮 윈도우앙상블',  vec:mix(1.0,0.6,0.6,1.0,0.6,0.6,0.6,0.6), tau:0.75, consec:'yes', prune:1.00, ovW:9.0 },
+    { lbl:'⚡ 볼츠만노이즈',  vec:mix(0.5,0.4,0.4,0.5,0.4,0.4,0.4,0.4), tau:1.85, consec:null,  prune:1.00, ovW:8.5 }
   ];
   const covered={}, tickets=[], prevNums=[];
   for(const sp of specs){
-    let t=sampleQuotaTicket(sp.q,sp.vec,covered,prevNums,sp.tau,rand,sp.consec,pastSet,lastWinSet,sp.ovW,1);
-    if(!t) t=sampleQuotaTicket(null,sp.vec,covered,prevNums,1.4,rand,null,pastSet,lastWinSet,6.0,2);
+    let t=sampleTicket(sp.vec,covered,prevNums,sp.tau,rand,sp.consec,sp.prune,pastSet,lastWinSet,sp.ovW,1);
+    if(!t) t=sampleTicket(sp.vec,covered,prevNums,1.3,rand,null,1.0,pastSet,lastWinSet,7.0,2);
     t.forEach(x=>covered[x]=(covered[x]||0)+1); prevNums.push(t);
     tickets.push([sp.lbl,t,antiCrowdScore(t,lastWinSet)]);
   }
   const uniqueCov=Object.keys(covered).length;
   let maxOv=0; for(let i=0;i<10;i++) for(let j=i+1;j<10;j++){ const ov=tickets[i][1].filter(x=>tickets[j][1].includes(x)).length; if(ov>maxOv) maxOv=ov; }
   const avgEV=Math.round(tickets.reduce((a,x)=>a+x[2],0)/10);
-  return { tickets, cosmic, sig, uniqueCov, maxOv, avgEV };
+  return { tickets, cosmic, sig, last, uniqueCov, maxOv, avgEV };
 }
 
 let DRAWS=FALLBACK, PAST_SET=new Set(FALLBACK.map(x=>x.n.join(','))), MODE='A', NEXT=0, busy=false;
@@ -394,7 +383,6 @@ async function loadData(){
   try{ const SRC='https://smok95.github.io/'+'lo'+'tto'+'/results/all.json';
     const r=await fetch(SRC,{cache:'no-store'});
     const j=await r.json();
-    // 기당첨 6조합 중복 차단은 1회~최신회 전체 유지, 피처 학습은 비너스 교체(262회~) 이후만 사용
     PAST_SET=new Set(j.map(x=>[...x.numbers].sort((a,b)=>a-b).join(',')));
     DRAWS=j.filter(x=>x.draw_no>=VENUS_START).map(x=>({no:x.draw_no,n:[...x.numbers].sort((a,b)=>a-b),b:x.bonus_no,d:x.date.slice(0,10)}));
   }catch(e){}
@@ -402,7 +390,7 @@ async function loadData(){
   document.getElementById('meta').textContent=`최신 ${last.no}회 (${last.d}) → 다음 제${NEXT}회 🎯`;
 }
 function setMode(m){ MODE=m; mA.className=m==='A'?'on':''; mB.className=m==='B'?'on':'';
-  hint.textContent=m==='A'?'A: 🔮 비너스(262회~) PMI·스펙트럼·KL동적구간·볼츠만·20:35 KST 고정':'B: 🎲 볼츠만 제어 노이즈 재탐색 (비너스 262회~·10대차단·중복≤1 유지)'; }
+  hint.textContent=m==='A'?'A: 🔮 비너스(262회~) 전주비교·유사이력(W3/W5/W8)·드리프트·피보나치헤지 고정':'B: 🎲 볼츠만 제어 노이즈 재탐색 (전주비교·10대차단·중복≤1 유지)'; }
 
 function showDrum(){ const d=document.getElementById('drum'); d.className='drum show';
   const demo=[7,18,24,33,41,5]; d.innerHTML=demo.map((n,i)=>`<div class="tball ${cls(n)}" style="animation-delay:${i*.08}s">?</div>`).join(''); }
@@ -412,10 +400,10 @@ function draw(){
   if(busy) return; busy=true;
   showDrum();
   const seed=MODE==='A'?LUCKY_SEED:(Date.now()%4294967296);
-  const {tickets,cosmic,sig,uniqueCov,maxOv,avgEV}=build(seed,DRAWS,PAST_SET);
+  const {tickets,cosmic,sig,last,uniqueCov,maxOv,avgEV}=build(seed,DRAWS,PAST_SET);
   setTimeout(()=>{
     hideDrum();
-    document.getElementById('cosmic').innerHTML=`🌙 제${NEXT}회 <b>${cosmic.drawTimeKST}</b> · ${cosmic.moonName} ${cosmic.illum}% · ${cosmic.solarTerm} · <b>${cosmic.gapja}일 ${cosmic.hourGapja}시</b><br>🎯 이번 주 KL동적구간: <b>반등(${sig.reboundPair.name})</b> · <b>상승(${sig.momentumPair.name})</b> · <b>양극(${sig.barbellPair.name})</b>
+    document.getElementById('cosmic').innerHTML=`🌙 제${NEXT}회 <b>${cosmic.drawTimeKST}</b> · ${cosmic.moonName} ${cosmic.illum}% · ${cosmic.gapja}일 ${cosmic.hourGapja}시<br>🔎 전주(${last.no}회) <b>[${last.n.join(', ')}]</b> 기준 다중 윈도우 비교 · 최강 피보나치 <b>${sig.topWinLabel}</b>
       <div class="pills"><span class="pill">비너스(262~) 정제 ${sig.cleanCount}/${sig.venusCount}회</span><span class="pill">${uniqueCov}/45 커버·중복≤${maxOv}</span><span class="pill">기당첨 ${PAST_SET.size}건+10대차단</span><span class="pill">반골EV ${avgEV}점</span></div>`;
     const box=document.getElementById('tickets'); box.innerHTML='';
     tickets.forEach(([label,t,ev],i)=>{
